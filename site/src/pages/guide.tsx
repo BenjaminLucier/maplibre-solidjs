@@ -1,5 +1,5 @@
 import { For } from "solid-js";
-import { CodeBlock } from "../components/CodeBlock";
+import { CodeBlock } from "../components/code-block";
 import { paths } from "../router";
 import { usePageTitle } from "../title";
 

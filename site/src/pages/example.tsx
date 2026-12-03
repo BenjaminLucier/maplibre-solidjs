@@ -2,11 +2,11 @@ import { ArrowLeft } from "@lucide/solid";
 import { useParams } from "@solidjs/router";
 import { dynamic, Loading } from "@solidjs/web";
 import { createMemo, Show } from "solid-js";
-import { Demo } from "../components/Demo";
+import { Demo } from "../components/demo";
 import { EXAMPLES, exampleComponent, exampleSource } from "../examples";
 import { paths } from "../router";
 import { usePageTitle } from "../title";
-import NotFound from "./NotFound";
+import NotFound from "./not-found";
 
 export function exampleHref(id: string): string {
 	return `${paths.examples}/${id}`;

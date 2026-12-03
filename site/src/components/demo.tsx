@@ -1,6 +1,6 @@
 import type { JSX } from "@solidjs/web";
 import { createSignal } from "solid-js";
-import { CodeBlock } from "./CodeBlock";
+import { CodeBlock } from "./code-block";
 
 /** A live example above (or beside) its source, with a tab to switch on small screens. */
 export function Demo(props: { source: string; children: JSX.Element }) {

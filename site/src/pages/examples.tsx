@@ -2,7 +2,7 @@ import { ArrowRight } from "@lucide/solid";
 import { For } from "solid-js";
 import { EXAMPLES } from "../examples";
 import { usePageTitle } from "../title";
-import { exampleHref } from "./Example";
+import { exampleHref } from "./example";
 
 export default function Examples() {
 	usePageTitle(() => "Examples");

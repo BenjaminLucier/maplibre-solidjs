@@ -1,5 +1,5 @@
 import { render } from "@solidjs/web";
-import { Layout } from "./components/Layout";
+import { Layout } from "./components/layout";
 import { Router } from "./router";
 import "./app.css";
 import "./maplibre";

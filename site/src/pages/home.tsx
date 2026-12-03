@@ -9,7 +9,7 @@ import {
 } from "@lucide/solid";
 import { Layer, Map, NavigationControl, Popup, Projection, Source } from "maplibre-solidjs";
 import { createSignal, For, Show } from "solid-js";
-import { CodeBlock } from "../components/CodeBlock";
+import { CodeBlock } from "../components/code-block";
 import { cities } from "../data/cities";
 import { paths } from "../router";
 import { basemap } from "../theme";
