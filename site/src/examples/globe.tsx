@@ -2,7 +2,7 @@ import { GlobeControl, Layer, Map, Projection, Sky, Source } from "maplibre-soli
 import { cities } from "../data/cities";
 import { basemap } from "../theme";
 
-export default function Globe() {
+export function Globe() {
 	return (
 		<Map style={basemap()} center={[20, 25]} zoom={1.4} class="h-full w-full">
 			<Projection type="globe" />

@@ -16,7 +16,7 @@ const SECTIONS = [
 	["server", "Server rendering"],
 ] as const;
 
-export default function Guide() {
+export function Guide() {
 	usePageTitle(() => "Guide");
 	return (
 		<div class="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-10 px-4 py-10 lg:grid-cols-[200px_minmax(0,1fr)]">

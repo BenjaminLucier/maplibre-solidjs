@@ -6,13 +6,13 @@ import { Demo } from "../components/demo";
 import { EXAMPLES, exampleComponent, exampleSource } from "../examples";
 import { paths } from "../router";
 import { usePageTitle } from "../title";
-import NotFound from "./not-found";
+import { NotFound } from "./not-found";
 
 export function exampleHref(id: string): string {
 	return `${paths.examples}/${id}`;
 }
 
-export default function Example() {
+export function Example() {
 	const params = useParams<{ id: string }>();
 	const info = createMemo(() => EXAMPLES.find((example) => example.id === params.id));
 	const Component = dynamic(() => exampleComponent(params.id));

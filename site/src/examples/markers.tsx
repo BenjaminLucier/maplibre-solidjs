@@ -3,7 +3,7 @@ import { Map, Marker, Popup } from "maplibre-solidjs";
 import { createSignal } from "solid-js";
 import { basemap } from "../theme";
 
-export default function Markers() {
+export function Markers() {
 	const [position, setPosition] = createSignal<[number, number]>([2.3376, 48.8606]);
 	const [likes, setLikes] = createSignal(0);
 

@@ -56,7 +56,8 @@ export const EXAMPLES: ExampleInfo[] = [
 	},
 ];
 
-const modules = import.meta.glob<{ default: Component }>("./*.tsx");
+// Each example module exports one component, under its own name.
+const modules = import.meta.glob<Record<string, Component>>("./*.tsx");
 const sources = import.meta.glob<string>("./*.tsx", {
 	query: "?raw",
 	import: "default",
@@ -71,7 +72,13 @@ export function exampleComponent(id: string): Component | undefined {
 	if (!load) return undefined;
 	let component = components.get(id);
 	if (!component) {
-		component = lazy(load);
+		component = lazy(() =>
+			load().then((module) => {
+				const [only] = Object.values(module);
+				if (!only) throw new Error(`example ${id} exports no component`);
+				return { default: only };
+			}),
+		);
 		components.set(id, component);
 	}
 	return component;

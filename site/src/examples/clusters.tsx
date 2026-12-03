@@ -10,7 +10,7 @@ interface Quake {
 	magnitude: number;
 }
 
-export default function Clusters() {
+export function Clusters() {
 	let source: GeoJSONSource | undefined;
 	const [selected, setSelected] = createSignal<Quake>();
 	const pointer = (cursor: string) => (event: { target: { getCanvas(): HTMLCanvasElement } }) => {

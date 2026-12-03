@@ -1,7 +1,7 @@
 import { paths } from "../router";
 import { usePageTitle } from "../title";
 
-export default function NotFound() {
+export function NotFound() {
 	usePageTitle(() => "Not found");
 	return (
 		<div class="mx-auto max-w-6xl px-4 py-24 text-center">

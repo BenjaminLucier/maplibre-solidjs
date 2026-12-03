@@ -32,7 +32,7 @@ function Toolbar() {
 	);
 }
 
-export default function Provider() {
+export function Provider() {
 	const [center, setCenter] = createSignal<[number, number]>([0, 20]);
 	const [zoom, setZoom] = createSignal(1.5);
 

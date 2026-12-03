@@ -12,7 +12,7 @@ import { basemap } from "../theme";
 
 const DEM = "https://demotiles.maplibre.org/terrain-tiles/tiles.json";
 
-export default function TerrainExample() {
+export function TerrainExample() {
 	const [exaggeration, setExaggeration] = createSignal(1.5);
 
 	return (

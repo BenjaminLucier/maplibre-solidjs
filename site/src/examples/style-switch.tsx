@@ -5,7 +5,7 @@ import { BASEMAPS } from "../theme";
 
 type Basemap = keyof typeof BASEMAPS;
 
-export default function StyleSwitch() {
+export function StyleSwitch() {
 	const [basemap, setBasemap] = createSignal<Basemap>("liberty");
 
 	return (

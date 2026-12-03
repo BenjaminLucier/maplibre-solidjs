@@ -4,7 +4,7 @@ import { EXAMPLES } from "../examples";
 import { usePageTitle } from "../title";
 import { exampleHref } from "./example";
 
-export default function Examples() {
+export function Examples() {
 	usePageTitle(() => "Examples");
 	return (
 		<div class="mx-auto max-w-6xl px-4 py-10">

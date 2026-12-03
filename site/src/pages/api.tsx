@@ -245,7 +245,7 @@ const GROUPS: { title: string; entries: Entry[] }[] = [
 	},
 ];
 
-export default function Api() {
+export function Api() {
 	usePageTitle(() => "API");
 	return (
 		<div class="mx-auto max-w-6xl px-4 py-10">

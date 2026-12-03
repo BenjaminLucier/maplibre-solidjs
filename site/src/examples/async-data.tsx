@@ -17,7 +17,7 @@ function CameraReadout() {
 	);
 }
 
-export default function AsyncData() {
+export function AsyncData() {
 	// An async memo: the source waits for it, and so does <Loading>.
 	const quakes = createMemo(async () => {
 		const response = await fetch(EARTHQUAKES);

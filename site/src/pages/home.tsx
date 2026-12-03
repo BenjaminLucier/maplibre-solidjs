@@ -112,7 +112,7 @@ function HeroMap() {
 	);
 }
 
-export default function Home() {
+export function Home() {
 	usePageTitle(() => "");
 	return (
 		<>

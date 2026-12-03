@@ -3,7 +3,7 @@ import { createSignal, Show } from "solid-js";
 import { cities } from "../data/cities";
 import { basemap } from "../theme";
 
-export default function ReactiveLayer() {
+export function ReactiveLayer() {
 	const [radius, setRadius] = createSignal(6);
 	const [color, setColor] = createSignal("#2563eb");
 	const [minPopulation, setMinPopulation] = createSignal(0);
