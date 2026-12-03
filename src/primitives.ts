@@ -19,10 +19,9 @@ type LayerIds = string | readonly string[];
  * createMapEvent("click", "parks", (event) => select(event.features?.[0]));
  * ```
  *
- * With a layer id (or several), the listener receives only events over that
- * layer's features (`map.on(type, layerId, listener)`). The id may be an
- * accessor; the listener moves when it changes. Read `event.features` inside
- * the listener: MapLibre deletes them once it returns.
+ * With a layer id (or several), the listener receives only events over that layer's features
+ * (`map.on(type, layerId, listener)`). The id may be an accessor; the listener moves when it
+ * changes. Read `event.features` inside the listener: MapLibre deletes them once it returns.
  */
 export function createMapEvent<Type extends keyof MapEventType>(
 	type: Type,
@@ -66,10 +65,9 @@ export function createMapEvent(
 }
 
 /**
- * A reactive view of map state that MapLibre doesn't expose as a signal.
- * `read` runs once the map is ready and again whenever one of `events`
- * fires; the accessor is pending until the map's style has loaded, so a
- * `<Loading>` boundary covers it.
+ * A reactive view of map state that MapLibre doesn't expose as a signal. `read` runs once the map
+ * is ready and again whenever one of `events` fires; the accessor is pending until the map's style
+ * has loaded, so a `<Loading>` boundary covers it.
  *
  * ```tsx
  * const map = useMap();

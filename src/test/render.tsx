@@ -18,8 +18,8 @@ export interface Rendered {
 }
 
 /**
- * Renders `<Map>` into the document with an empty style. `props` is read
- * reactively, so tests can pass getters backed by signals.
+ * Renders `<Map>` into the document with an empty style. `props` is read reactively, so tests can
+ * pass getters backed by signals.
  */
 export function renderMap(children?: () => JSX.Element, props: Partial<MapProps> = {}): Rendered {
 	const host = document.createElement("div");
@@ -63,9 +63,8 @@ export function tick(ms = 0): Promise<void> {
 }
 
 /**
- * Collects Solid's dev diagnostics (relay tears, async outside a boundary,
- * ...) until `stop()`. Turns on the attribution engine, which some of them
- * need to prove their cause.
+ * Collects Solid's dev diagnostics (relay tears, async outside a boundary, ...) until `stop()`.
+ * Turns on the attribution engine, which some of them need to prove their cause.
  */
 export function captureDiagnostics(): { stop(): string[] } {
 	attribution.enable();

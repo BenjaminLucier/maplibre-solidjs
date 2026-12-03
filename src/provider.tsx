@@ -20,9 +20,8 @@ const MapRegistryContext = createContext<MapRegistry | null>(null, {
 });
 
 /**
- * Makes every `<Map id>` inside it reachable by id with `useMapById`, from
- * anywhere inside the provider: a toolbar beside the map, or a second map
- * that follows the first.
+ * Makes every `<Map id>` inside it reachable by id with `useMapById`, from anywhere inside the
+ * provider: a toolbar beside the map, or a second map that follows the first.
  */
 export function MapProvider(props: { children?: JSX.Element }): JSX.Element {
 	const [maps, setMaps] = createSignal<ReadonlyMap<string, MapContextValue>>(
@@ -56,9 +55,9 @@ export function registerMap(id: string | undefined, ctx: MapContextValue): void 
 /**
  * The map rendered as `<Map id={id}>` inside the enclosing `<MapProvider>`.
  *
- * Like `useMap`, the accessor is pending until that map exists and its style
- * has loaded, so components can be written against a map that hasn't mounted
- * yet, or that is replaced, and `<Loading>` covers the wait.
+ * Like `useMap`, the accessor is pending until that map exists and its style has loaded, so
+ * components can be written against a map that hasn't mounted yet, or that is replaced, and
+ * `<Loading>` covers the wait.
  */
 export function useMapById(id: string | Accessor<string>): Accessor<MapLibreMap> {
 	const registry = useContext(MapRegistryContext);

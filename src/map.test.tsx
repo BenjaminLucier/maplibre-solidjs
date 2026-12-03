@@ -21,8 +21,8 @@ const zoomAfterJump = (map: MapLibreMap) => {
 };
 
 /**
- * One case per setter option. `satisfies` makes it exhaustive, so a new
- * setter fails type checking until it has a case here.
+ * One case per setter option. `satisfies` makes it exhaustive, so a new setter fails type checking
+ * until it has a case here.
  */
 const SETTER_CASES = {
 	zoomSnap: { value: 0.5, read: (map) => map.getZoomSnap() },
@@ -95,8 +95,8 @@ describe("Map", () => {
 	});
 
 	test("keeps MapLibre's own elements beside its children", async () => {
-		// Components that render nothing (sources, layers, controls) resolve to
-		// an array of nulls, which must not clear the container.
+		// Components that render nothing (sources, layers, controls) resolve to an array of nulls,
+		// which must not clear the container.
 		const Nothing = () => null;
 		rendered = renderMap(() => (
 			<>
@@ -112,8 +112,8 @@ describe("Map", () => {
 	});
 
 	test("pans when the mouse drags it", async () => {
-		// MapLibre listens for the rest of a drag on its container's document,
-		// so the container must belong to this document when the map is built.
+		// MapLibre listens for the rest of a drag on its container's document, so the container must
+		// belong to this document when the map is built.
 		rendered = renderMap(undefined, { center: [0, 0], zoom: 3 });
 		const { map } = rendered;
 		await styleLoaded(map);
@@ -251,8 +251,8 @@ describe("Map", () => {
 		await tick();
 		expect(map.getZoom()).toBe(5);
 
-		// The user zooms; then only the center prop changes. The zoom prop
-		// didn't change, so the user's zoom stays.
+		// The user zooms; then only the center prop changes. The zoom prop didn't change, so the user's
+		// zoom stays.
 		map.setZoom(7);
 		setCenter([30, 10]);
 		await tick();

@@ -26,10 +26,9 @@ MARKER_EVENTS satisfies CoversEvents<typeof MARKER_EVENTS, MarkerEventType>;
 export type MarkerEventProps = EventProps<typeof MARKER_EVENTS, MarkerEventType>;
 
 /**
- * How `<Marker>` applies each of MapLibre's `MarkerOptions` after the marker
- * exists: through a setter, or (`init`) by re-creating the marker, since
- * MapLibre can only set them at construction. Exhaustive over
- * `MarkerOptions`, so new options fail type checking until classified.
+ * How `<Marker>` applies each of MapLibre's `MarkerOptions` after the marker exists: through a
+ * setter, or (`init`) by re-creating the marker, since MapLibre can only set them at construction.
+ * Exhaustive over `MarkerOptions`, so new options fail type checking until classified.
  */
 export const MARKER_OPTION_KINDS = {
 	element: "init",
@@ -53,9 +52,8 @@ export type MarkerProps = AllowUndefined<MarkerOptions> &
 		/** Where the marker is. */
 		lngLat: LngLatLike;
 		/**
-		 * The marker's content: rendered into the marker element, replacing
-		 * MapLibre's default pin. A `<Popup>` here opens when the marker is
-		 * clicked.
+		 * The marker's content: rendered into the marker element, replacing MapLibre's default pin. A
+		 * `<Popup>` here opens when the marker is clicked.
 		 */
 		children?: JSX.Element;
 		/** Receives the `maplibregl.Marker` each time it is created. */
@@ -72,14 +70,13 @@ const INIT_KEYS = Object.entries(MARKER_OPTION_KINDS)
 	.map(([key]) => key);
 
 /**
- * A MapLibre marker, removed on unmount. Every `MarkerOptions` option is a
- * prop; changes go through the marker's setters (`setLngLat`, `setOffset`,
- * `setDraggable`, `setRotation`, `setOpacity`, ...), and the options MapLibre
- * only takes at construction (`element`, `anchor`, `color`, `scale`,
+ * A MapLibre marker, removed on unmount. Every `MarkerOptions` option is a prop; changes go through
+ * the marker's setters (`setLngLat`, `setOffset`, `setDraggable`, `setRotation`, `setOpacity`,
+ * ...), and the options MapLibre only takes at construction (`element`, `anchor`, `color`, `scale`,
  * `clickTolerance`) re-create it.
  *
- * Children become the marker's element, as Solid content that stays
- * reactive. Without children (or `element`) it is MapLibre's default pin.
+ * Children become the marker's element, as Solid content that stays reactive. Without children (or
+ * `element`) it is MapLibre's default pin.
  */
 export function Marker(props: MarkerProps): JSX.Element {
 	const ctx = useMapContext();
@@ -127,10 +124,9 @@ export function Marker(props: MarkerProps): JSX.Element {
 		},
 		destroy(_map, marker, { element, className }) {
 			marker.remove();
-			// MapLibre adds className to the element and never takes it off. The
-			// children's element outlives the marker, so a marker re-created
-			// around it would keep the old classes. An `element` prop is the
-			// caller's, and its classes are theirs to manage.
+			// MapLibre adds className to the element and never takes it off. The children's element
+			// outlives the marker, so a marker re-created around it would keep the old classes. An
+			// `element` prop is the caller's, and its classes are theirs to manage.
 			if (element !== content.element) return;
 			for (const name of className?.split(/\s+/).filter(Boolean) ?? []) {
 				element.classList.remove(name);

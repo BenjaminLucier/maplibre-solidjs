@@ -24,16 +24,16 @@ interface StateSpec {
 }
 
 /**
- * Feature state (`map.setFeatureState`), for styling features with
- * `["feature-state", key]` expressions, typically on hover or selection:
+ * Feature state (`map.setFeatureState`), for styling features with `["feature-state", key]`
+ * expressions, typically on hover or selection:
  *
  * ```tsx
  * <Show when={hovered()}>{(id) => <FeatureState id={id()} state={{ hover: true }} />}</Show>
  * ```
  *
- * Changed keys are set, removed keys are removed, and unmounting removes
- * the keys it set (`removeFeatureState`), leaving any others alone. It waits
- * for the source, and sets the state again if the source is re-created.
+ * Changed keys are set, removed keys are removed, and unmounting removes the keys it set
+ * (`removeFeatureState`), leaving any others alone. It waits for the source, and sets the state
+ * again if the source is re-created.
  */
 export function FeatureState(props: FeatureStateProps): JSX.Element {
 	const ctx = useMapContext();

@@ -3,8 +3,8 @@ import { createSignal } from "solid-js";
 
 export type Language = "tsx" | "sh";
 
-// Only the grammars and themes the site uses, with the JavaScript regex
-// engine instead of Oniguruma's WebAssembly, loaded after the first paint.
+// Only the grammars and themes the site uses, with the JavaScript regex engine instead of
+// Oniguruma's WebAssembly, loaded after the first paint.
 const load = async (): Promise<HighlighterCore> => {
 	const [{ createHighlighterCore }, { createJavaScriptRegexEngine }] = await Promise.all([
 		import("shiki/core"),
@@ -21,9 +21,9 @@ const [highlighter, setHighlighter] = createSignal<HighlighterCore>();
 let started = false;
 
 /**
- * Splits `code` into lines of tokens colored for both themes (as
- * `--shiki-light` and `--shiki-dark`), or returns undefined until the
- * highlighter has loaded, so code shows as plain text first.
+ * Splits `code` into lines of tokens colored for both themes (as `--shiki-light` and
+ * `--shiki-dark`), or returns undefined until the highlighter has loaded, so code shows as plain
+ * text first.
  */
 export function highlight(code: string, lang: Language): ThemedToken[][] | undefined {
 	if (!started) {

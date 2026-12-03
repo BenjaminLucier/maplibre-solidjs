@@ -1,7 +1,7 @@
 /**
- * Structural equality for style values: arrays and plain objects are compared
- * by content (expressions, paint values, bounds), everything else by identity
- * (DOM elements, class instances, functions, GeoJSON passed by reference).
+ * Structural equality for style values: arrays and plain objects are compared by content
+ * (expressions, paint values, bounds), everything else by identity (DOM elements, class instances,
+ * functions, GeoJSON passed by reference).
  */
 export function equal(a: unknown, b: unknown): boolean {
 	if (Object.is(a, b)) return true;

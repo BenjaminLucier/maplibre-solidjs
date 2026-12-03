@@ -29,9 +29,8 @@ export type MapProps = AllowUndefined<Omit<MapOptions, "container">> &
 	MapPropertyProps &
 	MapEventProps & {
 		/**
-		 * An existing element (or its id) to render the map into. Without it,
-		 * `<Map>` renders its own `<div>`, styled with `class`, `id` and
-		 * `containerStyle`.
+		 * An existing element (or its id) to render the map into. Without it, `<Map>` renders its own
+		 * `<div>`, styled with `class`, `id` and `containerStyle`.
 		 */
 		container?: HTMLElement | string;
 		/**
@@ -43,37 +42,34 @@ export type MapProps = AllowUndefined<Omit<MapOptions, "container">> &
 		id?: string;
 		class?: string;
 		/**
-		 * CSS for the map's `<div>`. (`style` is MapLibre's map style.) The
-		 * element needs a size for the map to show.
+		 * CSS for the map's `<div>`. (`style` is MapLibre's map style.) The element needs a size for
+		 * the map to show.
 		 */
 		containerStyle?: JSX.CSSProperties | string;
 		/** Receives the `maplibregl.Map` as soon as it is constructed. */
 		ref?: JSX.Ref<MapLibreMap>;
 		/**
-		 * Sources, layers, markers and the rest. They are rendered inside the
-		 * map's container, and wait for the style to load before adding
-		 * anything to it.
+		 * Sources, layers, markers and the rest. They are rendered inside the map's container, and wait
+		 * for the style to load before adding anything to it.
 		 */
 		children?: JSX.Element;
 	};
 
 /**
- * A MapLibre map. Takes every `MapOptions` option as a prop, and every map
- * event as an `on*` prop (`onLoad`, `onMoveEnd`, ...).
+ * A MapLibre map. Takes every `MapOptions` option as a prop, and every map event as an `on*` prop
+ * (`onLoad`, `onMoveEnd`, ...).
  *
- * The map is constructed when the component is created. After that, changed
- * props are applied the way MapLibre allows: through setters
- * (`setMaxBounds`, `setPixelRatio`, ...), by enabling or disabling
- * interaction handlers, with `jumpTo` for camera props, `fitBounds` for
- * `bounds`, and `setStyle` for `style`. Options MapLibre can't change after
- * construction keep their first value. See `MAP_OPTION_KINDS` for which is
- * which.
+ * The map is constructed when the component is created. After that, changed props are applied the
+ * way MapLibre allows: through setters (`setMaxBounds`, `setPixelRatio`, ...), by enabling or
+ * disabling interaction handlers, with `jumpTo` for camera props, `fitBounds` for `bounds`, and
+ * `setStyle` for `style`. Options MapLibre can't change after construction keep their first value.
+ * See `MAP_OPTION_KINDS` for which is which.
  *
- * Camera props are applied only when they change, and only if the map isn't
- * already there, so a prop fed from `onMove` doesn't fight user interaction.
+ * Camera props are applied only when they change, and only if the map isn't already there, so a
+ * prop fed from `onMove` doesn't fight user interaction.
  *
- * A new `style` is applied with MapLibre's diffing, and the sources and
- * layers declared by components are carried over into it.
+ * A new `style` is applied with MapLibre's diffing, and the sources and layers declared by
+ * components are carried over into it.
  */
 export function Map(props: MapProps): JSX.Element {
 	if (isServer) {
@@ -85,9 +81,9 @@ export function Map(props: MapProps): JSX.Element {
 		external === undefined
 			? ((<div id={props.id} class={props.class} style={props.containerStyle} />) as HTMLDivElement)
 			: undefined;
-	// Solid clones JSX from a <template>, so until it is inserted the element
-	// belongs to the template's inert document. MapLibre listens for the rest
-	// of a drag on its container's document, which must be this one.
+	// Solid clones JSX from a <template>, so until it is inserted the element belongs to the
+	// template's inert document. MapLibre listens for the rest of a drag on its container's document,
+	// which must be this one.
 	if (element) document.adoptNode(element);
 	const container = element ?? (external as HTMLElement | string);
 
@@ -148,8 +144,8 @@ export function Map(props: MapProps): JSX.Element {
 
 	const content = () => <MapContext value={ctx}>{props.children}</MapContext>;
 	if (!element) return content();
-	// Insert before a marker: without one, Solid owns all of the element's
-	// children and clears MapLibre's canvas and controls when they change.
+	// Insert before a marker: without one, Solid owns all of the element's children and clears
+	// MapLibre's canvas and controls when they change.
 	const marker = element.appendChild(document.createTextNode(""));
 	insert(element, content, marker);
 	return element;
@@ -163,8 +159,8 @@ function applyOptions(
 	applied: Record<string, unknown>,
 	owned: MapContextValue["owned"],
 ): void {
-	// Each effect compares with the value last applied, so only props that
-	// actually changed reach MapLibre.
+	// Each effect compares with the value last applied, so only props that actually changed reach
+	// MapLibre.
 	const changes = (keys: readonly string[], next: Record<string, unknown>) =>
 		keys.filter((key) => {
 			if (equal(applied[key], next[key])) return false;
@@ -269,8 +265,8 @@ function applyOptions(
 }
 
 /**
- * MapLibre's defaults, for setter props that are removed, where passing
- * `null` to the setter doesn't already restore them.
+ * MapLibre's defaults, for setter props that are removed, where passing `null` to the setter
+ * doesn't already restore them.
  */
 const SETTER_DEFAULTS: Record<string, (() => unknown) | undefined> = {
 	zoomSnap: () => 0,
@@ -308,10 +304,9 @@ function atCamera(map: MapLibreMap, key: string, value: unknown): boolean {
 }
 
 /**
- * Copies the sources and layers components own from the outgoing style into
- * the incoming one, so `setStyle`'s diff keeps them instead of removing them.
- * Each layer goes before the first layer that followed it before and exists
- * in the new style, which keeps the relative order.
+ * Copies the sources and layers components own from the outgoing style into the incoming one, so
+ * `setStyle`'s diff keeps them instead of removing them. Each layer goes before the first layer
+ * that followed it before and exists in the new style, which keeps the relative order.
  */
 function carryOver(
 	owned: MapContextValue["owned"],

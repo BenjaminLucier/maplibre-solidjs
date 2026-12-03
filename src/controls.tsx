@@ -50,9 +50,8 @@ export interface ControlProps<Instance extends IControl = IControl> {
 }
 
 /**
- * Adds any `IControl` to the map (`map.addControl(control, position)`), and
- * removes it on unmount. For your own controls; MapLibre's built-in ones
- * have their own components.
+ * Adds any `IControl` to the map (`map.addControl(control, position)`), and removes it on unmount.
+ * For your own controls; MapLibre's built-in ones have their own components.
  */
 export function Control<Instance extends IControl>(props: ControlProps<Instance>): JSX.Element {
 	const ctx = useMapContext();
@@ -70,9 +69,9 @@ export function Control<Instance extends IControl>(props: ControlProps<Instance>
 }
 
 /**
- * Builds the component for one of MapLibre's controls: options as props, a
- * new control when an option changes (MapLibre's controls have no setters,
- * except where `update` applies one), and event props.
+ * Builds the component for one of MapLibre's controls: options as props, a new control when an
+ * option changes (MapLibre's controls have no setters, except where `update` applies one), and
+ * event props.
  */
 function builtIn<Options extends object, Instance extends IControl>(
 	props: ControlOwnProps<Instance>,
@@ -156,8 +155,8 @@ export type GeolocateControlProps = AllowUndefined<GeolocateControlOptions> &
 	GeolocateControlEventProps;
 
 /**
- * A button that shows the user's location (`GeolocateControl`). Call
- * `trigger()` on the instance from `ref` to locate programmatically.
+ * A button that shows the user's location (`GeolocateControl`). Call `trigger()` on the instance
+ * from `ref` to locate programmatically.
  */
 export function GeolocateControl(props: GeolocateControlProps): JSX.Element {
 	builtIn<GeolocateControlOptions, MapLibreGeolocateControl>(
@@ -223,8 +222,8 @@ export type AttributionControlProps = AllowUndefined<AttributionControlOptions> 
 	ControlOwnProps<MapLibreAttributionControl>;
 
 /**
- * The sources' attributions (`AttributionControl`). `<Map>` adds one by
- * default; pass `attributionControl={false}` to the map when using this.
+ * The sources' attributions (`AttributionControl`). `<Map>` adds one by default; pass
+ * `attributionControl={false}` to the map when using this.
  */
 export function AttributionControl(props: AttributionControlProps): JSX.Element {
 	builtIn<AttributionControlOptions, MapLibreAttributionControl>(
@@ -238,8 +237,8 @@ export type LogoControlProps = AllowUndefined<LogoControlOptions> &
 	ControlOwnProps<MapLibreLogoControl>;
 
 /**
- * The MapLibre logo (`LogoControl`). `<Map maplibreLogo>` is the built-in
- * way to show it; this component places it explicitly.
+ * The MapLibre logo (`LogoControl`). `<Map maplibreLogo>` is the built-in way to show it; this
+ * component places it explicitly.
  */
 export function LogoControl(props: LogoControlProps): JSX.Element {
 	builtIn<LogoControlOptions, MapLibreLogoControl>(

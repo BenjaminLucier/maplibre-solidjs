@@ -69,8 +69,7 @@ interface SourceOwnProps<Instance> {
 	children?: JSX.Element;
 	/**
 	 * How many zoom levels of tiles may show at once when the map is pitched
-	 * (`map.setSourceTileLodParams(..., id)`). MapLibre's default is 9.314
-	 * and 3.
+	 * (`map.setSourceTileLodParams(..., id)`). MapLibre's default is 9.314 and 3.
 	 */
 	tileLodParams?: TileLodParams | undefined;
 }
@@ -87,8 +86,8 @@ const DEFAULT_TILE_LOD: TileLodParams = {
 };
 
 /**
- * `<Source>` props: a MapLibre source specification of any type, discriminated
- * by `type`, plus `id`, `ref`, `children` and the source events.
+ * `<Source>` props: a MapLibre source specification of any type, discriminated by `type`, plus
+ * `id`, `ref`, `children` and the source events.
  */
 export type SourceProps = {
 	[Type in keyof SourceTypes]: AllowUndefined<SourceTypes[Type][0]> &
@@ -97,8 +96,8 @@ export type SourceProps = {
 }[keyof SourceTypes];
 
 /**
- * The properties of each source type that MapLibre can change in place.
- * Changing any other property re-creates the source (and re-adds its layers).
+ * The properties of each source type that MapLibre can change in place. Changing any other property
+ * re-creates the source (and re-adds its layers).
  */
 export const SOURCE_SETTERS = {
 	geojson: ["data", "cluster", "clusterRadius", "clusterMaxZoom"],
@@ -124,11 +123,10 @@ const OWN_PROPS = new Set([
 export interface EnclosingSource {
 	id: Accessor<string>;
 	/**
-	 * `true` once the source's specification has resolved and the map is
-	 * ready: the source is added in that same flush, before any child's
-	 * effect runs, since parent effects run first. Pending until then.
-	 * Children read this instead of polling the map, which would make them
-	 * re-run after the source's effect.
+	 * `true` once the source's specification has resolved and the map is ready: the source is added
+	 * in that same flush, before any child's effect runs, since parent effects run first. Pending
+	 * until then. Children read this instead of polling the map, which would make them re-run after
+	 * the source's effect.
 	 */
 	added: Accessor<boolean>;
 }
@@ -154,16 +152,14 @@ export function useSourceId(): Accessor<string> | undefined {
 /**
  * A MapLibre source: `map.addSource(id, spec)`, removed on unmount.
  *
- * Props are the source specification for its `type`. Changes go through the
- * source's setters where MapLibre has them (see {@link SOURCE_SETTERS}):
- * GeoJSON `data` through `setData`, clustering through `setClusterOptions`,
- * tile `url` and `tiles` through `setUrl` and `setTiles`, and image, video
- * and canvas `coordinates` through `setCoordinates`. Any other change
- * re-creates the source, re-adding the layers that use it.
+ * Props are the source specification for its `type`. Changes go through the source's setters where
+ * MapLibre has them (see {@link SOURCE_SETTERS}): GeoJSON `data` through `setData`, clustering
+ * through `setClusterOptions`, tile `url` and `tiles` through `setUrl` and `setTiles`, and image,
+ * video and canvas `coordinates` through `setCoordinates`. Any other change re-creates the source,
+ * re-adding the layers that use it.
  *
- * Any prop may be an async value, such as GeoJSON from an async
- * `createMemo`: the source is added once it has resolved, and updated in
- * place when it changes.
+ * Any prop may be an async value, such as GeoJSON from an async `createMemo`: the source is added
+ * once it has resolved, and updated in place when it changes.
  */
 export function Source(props: SourceProps): JSX.Element {
 	const ctx = useMapContext();
@@ -208,8 +204,7 @@ export function Source(props: SourceProps): JSX.Element {
 
 	bindEvents(instance, props, SOURCE_EVENTS);
 
-	// Re-applied each time the source is added: a new source starts from
-	// MapLibre's default.
+	// Re-applied each time the source is added: a new source starts from MapLibre's default.
 	let lodApplied = false;
 	createEffect(
 		() => ({ source: instance(), lod: props.tileLodParams }),

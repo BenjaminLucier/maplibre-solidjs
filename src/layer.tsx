@@ -44,9 +44,9 @@ interface LayerOwnProps {
 	/** The layer id. Generated when omitted. */
 	id?: string | undefined;
 	/**
-	 * The id of an existing layer to insert this one before; on top when
-	 * omitted. Changing it moves the layer (`moveLayer`). If that layer isn't
-	 * on the map yet, this one is moved there once it is.
+	 * The id of an existing layer to insert this one before; on top when omitted. Changing it moves
+	 * the layer (`moveLayer`). If that layer isn't on the map yet, this one is moved there once it
+	 * is.
 	 */
 	beforeId?: string | undefined;
 	/** Receives MapLibre's style layer each time the layer is added. */
@@ -54,9 +54,9 @@ interface LayerOwnProps {
 }
 
 /**
- * `<Layer>` props: a MapLibre layer specification of any type, discriminated
- * by `type`. `source` defaults to the enclosing `<Source>`. `paint` and
- * `layout` properties may be `undefined`, which resets them to their default.
+ * `<Layer>` props: a MapLibre layer specification of any type, discriminated by `type`. `source`
+ * defaults to the enclosing `<Source>`. `paint` and `layout` properties may be `undefined`, which
+ * resets them to their default.
  */
 export type LayerProps = LayerSpecification extends infer Spec
 	? Spec extends LayerSpecification
@@ -83,15 +83,14 @@ const OWN_PROPS = new Set(["id", "beforeId", "ref", ...Object.keys(LAYER_EVENTS)
 /**
  * A MapLibre style layer: `map.addLayer(spec, beforeId)`, removed on unmount.
  *
- * Props are the layer specification for its `type`. Changes are applied in
- * place: `paint` and `layout` per property (`setPaintProperty`,
- * `setLayoutProperty`; a removed property returns to its default), `filter`
- * through `setFilter`, `minzoom` and `maxzoom` through `setLayerZoomRange`,
- * and `beforeId` through `moveLayer`. Changing `id`, `type`, `source`,
- * `source-layer` or `metadata` re-creates the layer.
+ * Props are the layer specification for its `type`. Changes are applied in place: `paint` and
+ * `layout` per property (`setPaintProperty`, `setLayoutProperty`; a removed property returns to its
+ * default), `filter` through `setFilter`, `minzoom` and `maxzoom` through `setLayerZoomRange`, and
+ * `beforeId` through `moveLayer`. Changing `id`, `type`, `source`, `source-layer` or `metadata`
+ * re-creates the layer.
  *
- * The layer waits for its source to exist, so it can be declared before a
- * `<Source>` or reference a source from the map style.
+ * The layer waits for its source to exist, so it can be declared before a `<Source>` or reference a
+ * source from the map style.
  */
 export function Layer(props: LayerProps): JSX.Element {
 	const ctx = useMapContext();
@@ -180,9 +179,8 @@ function removeLayer(ctx: MapContextValue, map: MapLibreMap, id: string): void {
 
 export interface CustomLayerProps {
 	/**
-	 * A MapLibre custom layer (`CustomLayerInterface`): WebGL rendering of
-	 * your own, such as three.js or deck.gl. A different object re-adds the
-	 * layer.
+	 * A MapLibre custom layer (`CustomLayerInterface`): WebGL rendering of your own, such as three.js
+	 * or deck.gl. A different object re-adds the layer.
 	 */
 	layer: CustomLayerInterface;
 	/** As for `<Layer>`: the layer to insert this one before. */
@@ -190,8 +188,8 @@ export interface CustomLayerProps {
 }
 
 /**
- * A MapLibre custom layer: `map.addLayer(customLayer, beforeId)`, removed on
- * unmount and re-added if a style change drops it.
+ * A MapLibre custom layer: `map.addLayer(customLayer, beforeId)`, removed on unmount and re-added
+ * if a style change drops it.
  */
 export function CustomLayer(props: CustomLayerProps): JSX.Element {
 	const ctx = useMapContext();

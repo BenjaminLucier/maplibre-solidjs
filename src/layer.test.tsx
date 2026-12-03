@@ -197,8 +197,8 @@ describe("Layer", () => {
 	});
 
 	test("adds sources and layers without Solid reporting a relay tear", async () => {
-		// A relay tear: a computation re-running because another component's
-		// effect wrote a signal it had already read in the same flush.
+		// A relay tear: a computation re-running because another component's effect wrote a signal it
+		// had already read in the same flush.
 		const diagnostics = captureDiagnostics();
 		rendered = renderMap(() => (
 			<>

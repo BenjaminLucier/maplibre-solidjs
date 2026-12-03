@@ -31,8 +31,8 @@ export function setThemeChoice(next: ThemeChoice): void {
 		if (next === "system") localStorage.removeItem("theme");
 		else localStorage.setItem("theme", next);
 	} catch {}
-	// From `next`, not isDark(): a signal read right after its write still
-	// returns the old value until Solid flushes.
+	// From `next`, not isDark(): a signal read right after its write still returns the old value
+	// until Solid flushes.
 	document.documentElement.classList.toggle("dark", darkFor(next, media.matches));
 }
 

@@ -6,8 +6,8 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, type Plugin } from "vite";
 
 /**
- * GitHub Pages serves 404.html for unknown paths. Making it a copy of
- * index.html lets the router handle deep links like /examples/markers.
+ * GitHub Pages serves 404.html for unknown paths. Making it a copy of index.html lets the router
+ * handle deep links like /examples/markers.
  */
 function spaFallback(): Plugin {
 	return {
