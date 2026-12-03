@@ -107,9 +107,9 @@ export function Marker(props: MarkerProps): JSX.Element {
 				const value = props[key as keyof MarkerOptions];
 				if (value !== undefined) spec[key] = value;
 			}
-			spec.element =
+			spec["element"] =
 				props.element ?? (content.hasContent() ? content.element : undefined);
-			spec.lngLat = props.lngLat;
+			spec["lngLat"] = props.lngLat;
 			return spec as MarkerSpec;
 		},
 		create(map, { lngLat, element, ...options }) {

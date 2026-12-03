@@ -66,7 +66,7 @@ export default function Clusters() {
 						if (!source || cluster?.geometry.type !== "Point") return;
 						const center = cluster.geometry.coordinates as [number, number];
 						const zoom = await source.getClusterExpansionZoom(
-							cluster.properties.cluster_id,
+							cluster.properties["cluster_id"],
 						);
 						event.target.easeTo({ center, zoom });
 					}}
@@ -96,7 +96,7 @@ export default function Clusters() {
 						if (quake?.geometry.type !== "Point") return;
 						setSelected({
 							lngLat: quake.geometry.coordinates as [number, number],
-							magnitude: quake.properties.mag,
+							magnitude: quake.properties["mag"],
 						});
 					}}
 				/>

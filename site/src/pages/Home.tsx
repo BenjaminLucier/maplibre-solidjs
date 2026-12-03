@@ -116,7 +116,7 @@ function HeroMap() {
 						const city = event.features?.[0];
 						if (city?.geometry.type !== "Point") return;
 						setSelected({
-							name: city.properties.name,
+							name: city.properties["name"],
 							lngLat: city.geometry.coordinates as [number, number],
 						});
 					}}

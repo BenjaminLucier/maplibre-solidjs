@@ -169,33 +169,36 @@ function updateLayer(
 	const n = next as Record<string, unknown>;
 	if (RECREATE.some((key) => !equal(p[key], n[key]))) return false;
 	const { id } = next;
-	const paint = n.paint as Record<string, unknown> | undefined;
-	for (const key of changedKeys(p.paint as typeof paint, paint)) {
+	const paint = n["paint"] as Record<string, unknown> | undefined;
+	for (const key of changedKeys(p["paint"] as typeof paint, paint)) {
 		map.setPaintProperty(
 			id,
 			key as keyof AllPaintProperties,
 			paint?.[key] as never,
 		);
 	}
-	const layout = n.layout as Record<string, unknown> | undefined;
-	for (const key of changedKeys(p.layout as typeof layout, layout)) {
+	const layout = n["layout"] as Record<string, unknown> | undefined;
+	for (const key of changedKeys(p["layout"] as typeof layout, layout)) {
 		map.setLayoutProperty(
 			id,
 			key as keyof AllLayoutProperties,
 			layout?.[key] as never,
 		);
 	}
-	if (!equal(p.filter, n.filter)) {
+	if (!equal(p["filter"], n["filter"])) {
 		map.setFilter(
 			id,
-			(n.filter as Parameters<MapLibreMap["setFilter"]>[1]) ?? null,
+			(n["filter"] as Parameters<MapLibreMap["setFilter"]>[1]) ?? null,
 		);
 	}
-	if (!equal(p.minzoom, n.minzoom) || !equal(p.maxzoom, n.maxzoom)) {
+	if (
+		!equal(p["minzoom"], n["minzoom"]) ||
+		!equal(p["maxzoom"], n["maxzoom"])
+	) {
 		map.setLayerZoomRange(
 			id,
-			(n.minzoom as number | undefined) ?? 0,
-			(n.maxzoom as number | undefined) ?? 24,
+			(n["minzoom"] as number | undefined) ?? 0,
+			(n["maxzoom"] as number | undefined) ?? 24,
 		);
 	}
 	if (prev.before !== next.before) map.moveLayer(id, next.before);

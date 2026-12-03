@@ -248,12 +248,12 @@ function applyOptions(
 	});
 
 	createEffect(read(["bounds", "fitBoundsOptions"]), (next) => {
-		applied.fitBoundsOptions = next.fitBoundsOptions;
-		if (changes(["bounds"], next).length > 0 && next.bounds !== undefined) {
+		applied["fitBoundsOptions"] = next["fitBoundsOptions"];
+		if (changes(["bounds"], next).length > 0 && next["bounds"] !== undefined) {
 			attempt(map, () =>
 				map.fitBounds(
-					next.bounds as MapOptions["bounds"] & {},
-					next.fitBoundsOptions as MapOptions["fitBoundsOptions"],
+					next["bounds"] as MapOptions["bounds"] & {},
+					next["fitBoundsOptions"] as MapOptions["fitBoundsOptions"],
 				),
 			);
 		}
@@ -265,9 +265,11 @@ function applyOptions(
 			return read(["globalState"])();
 		},
 		(next) => {
-			const prev = applied.globalState as Record<string, unknown> | undefined;
-			const state = next.globalState as Record<string, unknown> | undefined;
-			applied.globalState = state;
+			const prev = applied["globalState"] as
+				| Record<string, unknown>
+				| undefined;
+			const state = next["globalState"] as Record<string, unknown> | undefined;
+			applied["globalState"] = state;
 			for (const key of changedKeys(prev, state)) {
 				attempt(map, () =>
 					map.setGlobalStateProperty(key, state?.[key] ?? null),
@@ -285,21 +287,22 @@ function applyOptions(
 		]),
 		(next) => {
 			if (changes(["style"], next).length === 0) return;
-			const transform = next.transformStyle as MapOptions["transformStyle"];
+			const transform = next["transformStyle"] as MapOptions["transformStyle"];
 			const options: StyleSwapOptions & StyleOptions = {
 				transformStyle: (prev, style) =>
 					carryOver(owned, prev, transform?.(prev, style) ?? style),
 			};
-			if (next.validateStyle !== undefined) {
-				options.validate = next.validateStyle as boolean;
+			if (next["validateStyle"] !== undefined) {
+				options.validate = next["validateStyle"] as boolean;
 			}
-			if (next.localIdeographFontFamily !== undefined) {
-				options.localIdeographFontFamily =
-					next.localIdeographFontFamily as string;
+			if (next["localIdeographFontFamily"] !== undefined) {
+				options.localIdeographFontFamily = next[
+					"localIdeographFontFamily"
+				] as string;
 			}
 			attempt(map, () =>
 				map.setStyle(
-					(next.style as StyleSpecification | string | undefined) ?? null,
+					(next["style"] as StyleSpecification | string | undefined) ?? null,
 					options,
 				),
 			);
