@@ -1,10 +1,4 @@
-import {
-	type Accessor,
-	createEffect,
-	createMemo,
-	onCleanup,
-	untrack,
-} from "solid-js";
+import { type Accessor, createEffect, createMemo, onCleanup, untrack } from "solid-js";
 import { isReleasing } from "./reconcile.js";
 
 /** Maps a component's `on*` prop names to the event types MapLibre fires. */
@@ -63,11 +57,7 @@ export function bindEvents(
 		bound.clear();
 	};
 
-	const sync = (
-		target: Evented | undefined,
-		layerId: string | undefined,
-		active: string,
-	) => {
+	const sync = (target: Evented | undefined, layerId: string | undefined, active: string) => {
 		if (target !== boundTarget || layerId !== boundLayer) {
 			unbindAll();
 			boundTarget = target;
@@ -89,9 +79,7 @@ export function bindEvents(
 				const handler = (props as Record<string, unknown>)[prop];
 				if (typeof handler === "function") handler(event);
 			};
-			const args = (
-				layerId === undefined ? [listener] : [layerId, listener]
-			) as never[];
+			const args = (layerId === undefined ? [listener] : [layerId, listener]) as never[];
 			target.on(type, ...args);
 			bound.set(prop, () => target.off(type, ...args));
 		}

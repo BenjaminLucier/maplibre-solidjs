@@ -7,7 +7,4 @@ import "./maplibre";
 const root = document.getElementById("app");
 if (!root) throw new Error("#app is missing");
 
-render(
-	() => <Router>{(props) => <Layout>{props.children}</Layout>}</Router>,
-	root,
-);
+render(() => <Router>{(props) => <Layout>{props.children}</Layout>}</Router>, root);

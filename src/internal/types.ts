@@ -15,11 +15,7 @@ export type AllowUndefined<T> = {
 };
 
 /** `AllowUndefined` applied to each member of a union. */
-export type DistributiveAllowUndefined<T> = T extends unknown
-	? AllowUndefined<T>
-	: never;
+export type DistributiveAllowUndefined<T> = T extends unknown ? AllowUndefined<T> : never;
 
 /** `Omit` applied to each member of a union, keeping it discriminated. */
-export type DistributiveOmit<T, K extends PropertyKey> = T extends unknown
-	? Omit<T, K>
-	: never;
+export type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;

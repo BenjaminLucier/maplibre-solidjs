@@ -85,9 +85,7 @@ export const MAP_OPTION_KINDS = {
 >;
 
 type OptionsOfKind<Kind> = {
-	[K in keyof typeof MAP_OPTION_KINDS]: (typeof MAP_OPTION_KINDS)[K] extends Kind
-		? K
-		: never;
+	[K in keyof typeof MAP_OPTION_KINDS]: (typeof MAP_OPTION_KINDS)[K] extends Kind ? K : never;
 }[keyof typeof MAP_OPTION_KINDS];
 
 /** The `Map` method each `setter` option goes through. */
@@ -167,17 +165,12 @@ export interface MapPropertyProps {
  * {@link MAP_OPTION_KINDS}.
  */
 export const MAP_PROPERTIES: {
-	[Key in keyof MapPropertyProps]-?: (
-		map: MapLibreMap,
-		value: MapPropertyProps[Key],
-	) => void;
+	[Key in keyof MapPropertyProps]-?: (map: MapLibreMap, value: MapPropertyProps[Key]) => void;
 } = {
-	padding: (map, value) =>
-		map.setPadding(value ?? { top: 0, bottom: 0, left: 0, right: 0 }),
+	padding: (map, value) => map.setPadding(value ?? { top: 0, bottom: 0, left: 0, right: 0 }),
 	verticalFieldOfView: (map, value) =>
 		map.setVerticalFieldOfView(value ?? DEFAULT_VERTICAL_FIELD_OF_VIEW),
-	missingStyleImageResolver: (map, value) =>
-		map.setMissingStyleImageResolver(value ?? null),
+	missingStyleImageResolver: (map, value) => map.setMissingStyleImageResolver(value ?? null),
 	showTileBoundaries: (map, value) => {
 		map.showTileBoundaries = value ?? false;
 	},

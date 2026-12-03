@@ -9,11 +9,7 @@ import { createSignal, untrack } from "solid-js";
 import { useMapContext } from "./context.js";
 import { createContent } from "./internal/content.js";
 import { equal } from "./internal/equal.js";
-import {
-	bindEvents,
-	type CoversEvents,
-	type EventProps,
-} from "./internal/events.js";
+import { bindEvents, type CoversEvents, type EventProps } from "./internal/events.js";
 import { useMarker } from "./internal/marker-context.js";
 import { reconcile } from "./internal/reconcile.js";
 import { applyRef } from "./internal/ref.js";
@@ -74,11 +70,7 @@ type PopupSpec = PopupOptions & {
 	marker: ReturnType<NonNullable<ReturnType<typeof useMarker>>>;
 	lngLat: LngLatLike | undefined;
 	trackPointer: boolean;
-	content:
-		| { dom: HTMLElement }
-		| { html: string }
-		| { text: string }
-		| undefined;
+	content: { dom: HTMLElement } | { html: string } | { text: string } | undefined;
 };
 
 const INIT_KEYS = [
@@ -159,11 +151,7 @@ export function Popup(props: PopupProps): JSX.Element {
 				// neither left) has no setter: MapLibre only stops tracking by
 				// moving to a lngLat. Re-create it, unplaced, as it would be
 				// constructed without either.
-				if (
-					!next.trackPointer &&
-					!next.lngLat &&
-					(changed("trackPointer") || changed("lngLat"))
-				)
+				if (!next.trackPointer && !next.lngLat && (changed("trackPointer") || changed("lngLat")))
 					return false;
 				if (next.trackPointer && changed("trackPointer")) popup.trackPointer();
 				else if (
@@ -179,8 +167,7 @@ export function Popup(props: PopupProps): JSX.Element {
 			if (changed("padding")) popup.setPadding(next.padding);
 			if (changed("subpixelPositioning"))
 				popup.setSubpixelPositioning(next.subpixelPositioning ?? false);
-			if (changed("className"))
-				swapClasses(popup, prev.className, next.className);
+			if (changed("className")) swapClasses(popup, prev.className, next.className);
 			if (changed("content")) setContent(popup, next.content);
 			return true;
 		},

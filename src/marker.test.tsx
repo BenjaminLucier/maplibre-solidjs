@@ -1,7 +1,4 @@
-import type {
-	Marker as MapLibreMarker,
-	Popup as MapLibrePopup,
-} from "maplibre-gl";
+import type { Marker as MapLibreMarker, Popup as MapLibrePopup } from "maplibre-gl";
 import { createSignal, Show } from "solid-js";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { Marker } from "./marker.js";
@@ -14,8 +11,7 @@ afterEach(() => {
 	rendered = undefined;
 });
 
-const markers = (host: HTMLElement) =>
-	host.querySelectorAll(".maplibregl-marker");
+const markers = (host: HTMLElement) => host.querySelectorAll(".maplibregl-marker");
 
 describe("Marker", () => {
 	test("adds MapLibre's default marker and removes it on unmount", async () => {
@@ -82,9 +78,7 @@ describe("Marker", () => {
 		expect(first.getLngLat().toArray()).toEqual([5, 5]);
 		expect(first.getRotation()).toBe(45);
 		expect(first.isDraggable()).toBe(true);
-		expect([...first.getElement().classList]).toEqual(
-			expect.arrayContaining(["b", "c"]),
-		);
+		expect([...first.getElement().classList]).toEqual(expect.arrayContaining(["b", "c"]));
 		expect(first.getElement().classList.contains("a")).toBe(false);
 
 		setColor("#00f");
@@ -98,12 +92,7 @@ describe("Marker", () => {
 		const [scale, setScale] = createSignal(1);
 		let marker: MapLibreMarker | undefined;
 		rendered = renderMap(() => (
-			<Marker
-				lngLat={[0, 0]}
-				className={className()}
-				scale={scale()}
-				ref={(m) => (marker = m)}
-			>
+			<Marker lngLat={[0, 0]} className={className()} scale={scale()} ref={(m) => (marker = m)}>
 				<b>A</b>
 			</Marker>
 		));
@@ -127,9 +116,7 @@ describe("Marker", () => {
 			<Marker lngLat={[0, 0]} onClick={onClick} ref={(m) => (marker = m)} />
 		));
 		await styleLoaded(rendered.map);
-		marker
-			?.getElement()
-			.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+		marker?.getElement().dispatchEvent(new MouseEvent("click", { bubbles: true }));
 		expect(onClick).toHaveBeenCalledOnce();
 	});
 
@@ -151,9 +138,7 @@ describe("Marker", () => {
 		expect(popup?.isOpen()).toBe(false);
 		marker?.togglePopup();
 		expect(popup?.isOpen()).toBe(true);
-		expect(host.querySelector(".maplibregl-popup i")?.textContent).toBe(
-			"hello",
-		);
+		expect(host.querySelector(".maplibregl-popup i")?.textContent).toBe("hello");
 	});
 });
 
@@ -169,9 +154,7 @@ describe("Popup", () => {
 		));
 		const { map, host } = rendered;
 		await styleLoaded(map);
-		expect(host.querySelector(".maplibregl-popup p")?.textContent).toBe(
-			"content",
-		);
+		expect(host.querySelector(".maplibregl-popup p")?.textContent).toBe("content");
 		setShown(false);
 		await tick();
 		expect(host.querySelector(".maplibregl-popup")).toBeNull();
@@ -183,12 +166,7 @@ describe("Popup", () => {
 		const [maxWidth, setMaxWidth] = createSignal("100px");
 		let popup: MapLibrePopup | undefined;
 		rendered = renderMap(() => (
-			<Popup
-				lngLat={lngLat()}
-				text={text()}
-				maxWidth={maxWidth()}
-				ref={(p) => (popup = p)}
-			/>
+			<Popup lngLat={lngLat()} text={text()} maxWidth={maxWidth()} ref={(p) => (popup = p)} />
 		));
 		const { map, host } = rendered;
 		await styleLoaded(map);
@@ -198,39 +176,24 @@ describe("Popup", () => {
 		setMaxWidth("300px");
 		await tick();
 		expect(popup).toBe(first);
-		expect(
-			host.querySelector(".maplibregl-popup-content")?.textContent,
-		).toContain("two");
+		expect(host.querySelector(".maplibregl-popup-content")?.textContent).toContain("two");
 		expect(first.getLngLat().toArray()).toEqual([3, 4]);
 		expect(first.getMaxWidth()).toBe("300px");
 	});
 
 	test("switches trackPointer on and off, and back to lngLat", async () => {
-		const [trackPointer, setTrackPointer] = createSignal<boolean | undefined>(
-			true,
-		);
-		const [lngLat, setLngLat] = createSignal<[number, number] | undefined>([
-			0, 0,
-		]);
+		const [trackPointer, setTrackPointer] = createSignal<boolean | undefined>(true);
+		const [lngLat, setLngLat] = createSignal<[number, number] | undefined>([0, 0]);
 		let popup: MapLibrePopup | undefined;
 		rendered = renderMap(() => (
-			<Popup
-				trackPointer={trackPointer()}
-				lngLat={lngLat()}
-				text="x"
-				ref={(p) => (popup = p)}
-			/>
+			<Popup trackPointer={trackPointer()} lngLat={lngLat()} text="x" ref={(p) => (popup = p)} />
 		));
 		const { map } = rendered;
 		await styleLoaded(map);
 		const first = popup as MapLibrePopup;
 		const tracking = () => ({
-			popup: first
-				.getElement()
-				.classList.contains("maplibregl-popup-track-pointer"),
-			map: map
-				.getCanvasContainer()
-				.classList.contains("maplibregl-track-pointer"),
+			popup: first.getElement().classList.contains("maplibregl-popup-track-pointer"),
+			map: map.getCanvasContainer().classList.contains("maplibregl-track-pointer"),
 		});
 		expect(tracking()).toEqual({ popup: true, map: true });
 
@@ -279,12 +242,7 @@ describe("Popup", () => {
 		const [trackPointer, setTrackPointer] = createSignal(false);
 		let popup: MapLibrePopup | undefined;
 		rendered = renderMap(() => (
-			<Popup
-				trackPointer={trackPointer()}
-				lngLat={[1, 2]}
-				text="x"
-				ref={(p) => (popup = p)}
-			/>
+			<Popup trackPointer={trackPointer()} lngLat={[1, 2]} text="x" ref={(p) => (popup = p)} />
 		));
 		const { map, host } = rendered;
 		await styleLoaded(map);
@@ -294,9 +252,7 @@ describe("Popup", () => {
 		setTrackPointer(true);
 		await tick();
 		expect(popup).toBe(first);
-		expect(
-			host.querySelector(".maplibregl-popup-track-pointer"),
-		).not.toBeNull();
+		expect(host.querySelector(".maplibregl-popup-track-pointer")).not.toBeNull();
 	});
 
 	test("stops tracking with no lngLat to go to, and shows again at a new lngLat", async () => {
@@ -304,17 +260,11 @@ describe("Popup", () => {
 		const [lngLat, setLngLat] = createSignal<[number, number] | undefined>();
 		let popup: MapLibrePopup | undefined;
 		rendered = renderMap(() => (
-			<Popup
-				trackPointer={trackPointer()}
-				lngLat={lngLat()}
-				text="x"
-				ref={(p) => (popup = p)}
-			/>
+			<Popup trackPointer={trackPointer()} lngLat={lngLat()} text="x" ref={(p) => (popup = p)} />
 		));
 		const { map, host } = rendered;
 		await styleLoaded(map);
-		const tracking = () =>
-			map.getCanvasContainer().classList.contains("maplibregl-track-pointer");
+		const tracking = () => map.getCanvasContainer().classList.contains("maplibregl-track-pointer");
 		expect(tracking()).toBe(true);
 		expect(host.querySelector(".maplibregl-popup")).not.toBeNull();
 
@@ -348,9 +298,7 @@ describe("Popup", () => {
 		));
 		const { map, host } = rendered;
 		await styleLoaded(map);
-		(
-			host.querySelector(".maplibregl-popup-close-button") as HTMLButtonElement
-		).click();
+		(host.querySelector(".maplibregl-popup-close-button") as HTMLButtonElement).click();
 		expect(onClose).toHaveBeenCalledOnce();
 		setShown(false);
 		await tick();
@@ -396,12 +344,7 @@ describe("Popup", () => {
 		let popup: MapLibrePopup | undefined;
 		rendered = renderMap(() => (
 			<Marker lngLat={[0, 0]} ref={(m) => (marker = m)}>
-				<Popup
-					anchor={anchor()}
-					onOpen={onOpen}
-					onClose={onClose}
-					ref={(p) => (popup = p)}
-				/>
+				<Popup anchor={anchor()} onOpen={onOpen} onClose={onClose} ref={(p) => (popup = p)} />
 			</Marker>
 		));
 		const { map } = rendered;

@@ -82,11 +82,7 @@ describe("built-in controls", () => {
 					<AttributionControl position="bottom-right" compact />
 					<LogoControl position="bottom-left" />
 					<GlobeControl position="top-left" />
-					<Source
-						id="dem"
-						type="raster-dem"
-						tiles={["https://example.invalid/{z}/{x}/{y}.png"]}
-					>
+					<Source id="dem" type="raster-dem" tiles={["https://example.invalid/{z}/{x}/{y}.png"]}>
 						<TerrainControl position="top-left" exaggeration={2} />
 					</Source>
 				</>
@@ -106,18 +102,13 @@ describe("built-in controls", () => {
 			"globe",
 			"terrain",
 		]) {
-			expect(
-				host.querySelector(`.maplibregl-ctrl-${name}`),
-				name,
-			).not.toBeNull();
+			expect(host.querySelector(`.maplibregl-ctrl-${name}`), name).not.toBeNull();
 		}
 	});
 
 	test("re-creates the control when an option changes", async () => {
 		const [showCompass, setShowCompass] = createSignal(true);
-		rendered = renderMap(() => (
-			<NavigationControl showCompass={showCompass()} />
-		));
+		rendered = renderMap(() => <NavigationControl showCompass={showCompass()} />);
 		const { map, host } = rendered;
 		await styleLoaded(map);
 		expect(host.querySelector(".maplibregl-ctrl-compass")).not.toBeNull();
@@ -130,25 +121,19 @@ describe("built-in controls", () => {
 	test("ScaleControl changes unit in place", async () => {
 		const [unit, setUnit] = createSignal<"metric" | "imperial">("metric");
 		const refs: MapLibreScaleControl[] = [];
-		rendered = renderMap(() => (
-			<ScaleControl unit={unit()} ref={(c) => refs.push(c)} />
-		));
+		rendered = renderMap(() => <ScaleControl unit={unit()} ref={(c) => refs.push(c)} />);
 		const { map, host } = rendered;
 		await styleLoaded(map);
 		setUnit("imperial");
 		await tick();
 		expect(refs).toHaveLength(1);
-		expect(host.querySelector(".maplibregl-ctrl-scale")?.textContent).toMatch(
-			/ft|mi/,
-		);
+		expect(host.querySelector(".maplibregl-ctrl-scale")?.textContent).toMatch(/ft|mi/);
 	});
 
 	test("GeolocateControl forwards its events", async () => {
 		const onError = vi.fn();
 		let control: MapLibreGeolocateControl | undefined;
-		rendered = renderMap(() => (
-			<GeolocateControl onError={onError} ref={(c) => (control = c)} />
-		));
+		rendered = renderMap(() => <GeolocateControl onError={onError} ref={(c) => (control = c)} />);
 		const { map } = rendered;
 		await styleLoaded(map);
 		const error = { code: 1, message: "denied" } as GeolocationPositionError;
@@ -160,10 +145,7 @@ describe("built-in controls", () => {
 		const onFullscreenStart = vi.fn();
 		const refs: unknown[] = [];
 		rendered = renderMap(() => (
-			<FullscreenControl
-				onFullscreenStart={onFullscreenStart}
-				ref={(c) => refs.push(c)}
-			/>
+			<FullscreenControl onFullscreenStart={onFullscreenStart} ref={(c) => refs.push(c)} />
 		));
 		const { map } = rendered;
 		await styleLoaded(map);

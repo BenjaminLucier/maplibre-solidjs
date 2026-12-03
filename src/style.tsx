@@ -82,9 +82,7 @@ export function Light(props: LightProps): JSX.Element {
 	return null;
 }
 
-export type TerrainProps = AllowUndefined<
-	Omit<TerrainSpecification, "source">
-> & {
+export type TerrainProps = AllowUndefined<Omit<TerrainSpecification, "source">> & {
 	/** A `raster-dem` source id. Defaults to the enclosing `<Source>`. */
 	source?: string | undefined;
 };
@@ -183,8 +181,7 @@ export function Sprite(props: SpriteProps): JSX.Element {
 			return id;
 		},
 		destroy(map, id) {
-			if (map.getSprite().some((sprite) => sprite.id === id))
-				map.removeSprite(id);
+			if (map.getSprite().some((sprite) => sprite.id === id)) map.removeSprite(id);
 		},
 		style: (map, id) => map.getSprite().some((sprite) => sprite.id === id),
 	});

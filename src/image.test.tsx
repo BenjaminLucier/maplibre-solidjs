@@ -1,13 +1,7 @@
 import { createSignal, Show } from "solid-js";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { MapImage } from "./image.js";
-import {
-	EMPTY_STYLE,
-	type Rendered,
-	renderMap,
-	styleLoaded,
-	tick,
-} from "./test/render.js";
+import { EMPTY_STYLE, type Rendered, renderMap, styleLoaded, tick } from "./test/render.js";
 
 let rendered: Rendered | undefined;
 afterEach(() => {
@@ -70,12 +64,9 @@ describe("MapImage", () => {
 
 	test("reports a failed load as a map error", async () => {
 		const onError = vi.fn();
-		rendered = renderMap(
-			() => <MapImage id="missing" url="https://example.invalid/x.png" />,
-			{
-				onError,
-			},
-		);
+		rendered = renderMap(() => <MapImage id="missing" url="https://example.invalid/x.png" />, {
+			onError,
+		});
 		const { map } = rendered;
 		await styleLoaded(map);
 		await vi.waitFor(() => expect(onError).toHaveBeenCalled(), {

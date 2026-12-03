@@ -1,8 +1,4 @@
-import type {
-	MapEventType,
-	MapLayerEventType,
-	Map as MapLibreMap,
-} from "maplibre-gl";
+import type { MapEventType, MapLayerEventType, Map as MapLibreMap } from "maplibre-gl";
 import {
 	type Accessor,
 	createEffect,
@@ -41,10 +37,7 @@ export function createMapEvent(
 	type: string,
 	...args:
 		| [listener: (event: never) => void]
-		| [
-				layer: LayerIds | Accessor<LayerIds | undefined>,
-				listener: (event: never) => void,
-		  ]
+		| [layer: LayerIds | Accessor<LayerIds | undefined>, listener: (event: never) => void]
 ): void {
 	const { map } = useMapContext();
 	const on = map.on.bind(map) as (...args: unknown[]) => unknown;
@@ -62,9 +55,7 @@ export function createMapEvent(
 	createEffect(
 		() => {
 			const value = ids();
-			return value === undefined || typeof value === "string"
-				? value
-				: [...value];
+			return value === undefined || typeof value === "string" ? value : [...value];
 		},
 		(value) => {
 			if (value === undefined || value.length === 0) return;

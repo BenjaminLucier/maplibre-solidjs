@@ -27,9 +27,7 @@ export default defineConfig({
 	resolve: {
 		// The site always shows the library as it is in this checkout.
 		alias: {
-			"maplibre-solidjs": fileURLToPath(
-				new URL("../src/index.ts", import.meta.url),
-			),
+			"maplibre-solidjs": fileURLToPath(new URL("../src/index.ts", import.meta.url)),
 		},
 	},
 	// MapLibre itself is about 1.1 MB minified, in its own chunk.

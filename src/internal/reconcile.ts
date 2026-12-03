@@ -17,12 +17,7 @@ export interface ReconcileOptions<Spec, Instance> {
 	 * when a changed value has no setter and the resource has to be created
 	 * again. Without it, any change re-creates the resource.
 	 */
-	update?: (
-		map: MapLibreMap,
-		instance: Instance,
-		prev: Spec,
-		next: Spec,
-	) => boolean;
+	update?: (map: MapLibreMap, instance: Instance, prev: Spec, next: Spec) => boolean;
 	/** Takes the resource off the map. */
 	destroy: (map: MapLibreMap, instance: Instance, spec: Spec) => void;
 	/**
@@ -54,9 +49,7 @@ export function reconcile<Spec, Instance>(
 	options: ReconcileOptions<Spec, Instance>,
 ): void {
 	const { map } = ctx;
-	let current:
-		| { instance: Instance; spec: Spec; generation: number }
-		| undefined;
+	let current: { instance: Instance; spec: Spec; generation: number } | undefined;
 
 	// Changes when a style change has taken the resource away.
 	const { style } = options;

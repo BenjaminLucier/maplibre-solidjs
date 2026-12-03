@@ -81,12 +81,8 @@ describe("Layer", () => {
 
 	test("updates paint, layout, filter and zoom range in place", async () => {
 		const [color, setColor] = createSignal<string | undefined>("#f00");
-		const [visibility, setVisibility] = createSignal<"visible" | "none">(
-			"visible",
-		);
-		const [filter, setFilter] = createSignal<
-			["==", string, string] | undefined
-		>(undefined);
+		const [visibility, setVisibility] = createSignal<"visible" | "none">("visible");
+		const [filter, setFilter] = createSignal<["==", string, string] | undefined>(undefined);
 		const [minzoom, setMinzoom] = createSignal(0);
 		rendered = renderMap(() => (
 			<Source id="world" type="geojson" data={world}>
@@ -167,9 +163,7 @@ describe("Layer", () => {
 		));
 		const { map } = rendered;
 		await styleLoaded(map);
-		await vi.waitFor(() =>
-			expect(map.getLayersOrder()).toEqual(["c", "label"]),
-		);
+		await vi.waitFor(() => expect(map.getLayersOrder()).toEqual(["c", "label"]));
 	});
 
 	test("calls layer-scoped event props", async () => {
@@ -182,12 +176,7 @@ describe("Layer", () => {
 		rendered = renderMap(() => (
 			<Source id="world" type="geojson" data={world}>
 				<Layer id="fill" type="fill" onClick={onClick} />
-				<Layer
-					id="other"
-					type="fill"
-					filter={["==", "name", "nothing"]}
-					onClick={onOtherClick}
-				/>
+				<Layer id="other" type="fill" filter={["==", "name", "nothing"]} onClick={onOtherClick} />
 			</Source>
 		));
 		const { map } = rendered;
@@ -226,9 +215,7 @@ describe("Layer", () => {
 		await styleLoaded(rendered.map);
 		await tick(50);
 		expect(rendered.map.getLayersOrder()).toHaveLength(4);
-		expect(
-			diagnostics.stop().filter((d) => d.startsWith("EFFECT_RELAY_TEAR")),
-		).toEqual([]);
+		expect(diagnostics.stop().filter((d) => d.startsWith("EFFECT_RELAY_TEAR"))).toEqual([]);
 	});
 
 	test("hands the style layer to ref", async () => {
@@ -246,19 +233,14 @@ describe("Layer", () => {
 				{ id: "labels", type: "background" as const },
 			],
 		});
-		rendered = renderMap(
-			() => <Layer id="mine" type="background" beforeId="labels" />,
-			{
-				get style() {
-					return style();
-				},
+		rendered = renderMap(() => <Layer id="mine" type="background" beforeId="labels" />, {
+			get style() {
+				return style();
 			},
-		);
+		});
 		const { map } = rendered;
 		await styleLoaded(map);
-		await vi.waitFor(() =>
-			expect(map.getLayersOrder()).toEqual(["base", "mine", "labels"]),
-		);
+		await vi.waitFor(() => expect(map.getLayersOrder()).toEqual(["base", "mine", "labels"]));
 		setStyle({
 			...EMPTY_STYLE,
 			layers: [
@@ -266,9 +248,7 @@ describe("Layer", () => {
 				{ id: "labels", type: "background" },
 			],
 		});
-		await vi.waitFor(() =>
-			expect(map.getLayersOrder()).toEqual(["base2", "mine", "labels"]),
-		);
+		await vi.waitFor(() => expect(map.getLayersOrder()).toEqual(["base2", "mine", "labels"]));
 	});
 
 	test("comes back after a full style reload", async () => {
@@ -285,11 +265,7 @@ test("types props by layer type", () => {
 	// Compiled, never rendered: each marked line must fail type checking.
 	const typed = () => (
 		<>
-			<Layer
-				type="line"
-				paint={{ "line-width": 2 }}
-				layout={{ "line-cap": "round" }}
-			/>
+			<Layer type="line" paint={{ "line-width": 2 }} layout={{ "line-cap": "round" }} />
 			{/* @ts-expect-error: line paint on a fill layer */}
 			<Layer type="fill" paint={{ "line-width": 2 }} />
 			{/* @ts-expect-error: background layers have no source */}

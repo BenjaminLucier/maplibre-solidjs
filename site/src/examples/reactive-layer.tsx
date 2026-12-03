@@ -17,11 +17,7 @@ export default function ReactiveLayer() {
 					type="circle"
 					filter={[">=", ["get", "population"], minPopulation()]}
 					paint={{
-						"circle-radius": [
-							"*",
-							radius(),
-							["sqrt", ["/", ["get", "population"], 10]],
-						],
+						"circle-radius": ["*", radius(), ["sqrt", ["/", ["get", "population"], 10]]],
 						"circle-color": color(),
 						"circle-opacity": 0.8,
 						"circle-stroke-width": 1.5,
@@ -61,9 +57,7 @@ export default function ReactiveLayer() {
 						min="0"
 						max="30"
 						value={minPopulation()}
-						onInput={(event) =>
-							setMinPopulation(event.currentTarget.valueAsNumber)
-						}
+						onInput={(event) => setMinPopulation(event.currentTarget.valueAsNumber)}
 					/>
 				</label>
 				<label class="flex items-center justify-between">

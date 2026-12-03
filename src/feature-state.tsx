@@ -46,8 +46,7 @@ export function FeatureState(props: FeatureStateProps): JSX.Element {
 			const id = source();
 			if (id === undefined || !sourceExists()) return undefined;
 			const target: FeatureIdentifier = { source: id, id: props.id };
-			if (props.sourceLayer !== undefined)
-				target.sourceLayer = props.sourceLayer;
+			if (props.sourceLayer !== undefined) target.sourceLayer = props.sourceLayer;
 			return { target, state: props.state };
 		},
 		create(map, { target, state }) {

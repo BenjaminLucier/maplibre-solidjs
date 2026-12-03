@@ -60,8 +60,7 @@ export function MapImage(props: MapImageProps): JSX.Element {
 			return id;
 		},
 		update(map, id, prev, next) {
-			if (prev.id !== next.id || !equal(prev.options, next.options))
-				return false;
+			if (prev.id !== next.id || !equal(prev.options, next.options)) return false;
 			if (prev.image === next.image) return true;
 			if (!sameSize(prev.image, next.image)) return false;
 			map.updateImage(id, next.image);

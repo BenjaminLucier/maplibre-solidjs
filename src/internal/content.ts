@@ -19,8 +19,7 @@ export function createContent(content: () => JSX.Element): {
 			.toArray()
 			.some(
 				(node) =>
-					node instanceof Node ||
-					(node != null && node !== "" && typeof node !== "boolean"),
+					node instanceof Node || (node != null && node !== "" && typeof node !== "boolean"),
 			),
 	);
 	return { element, hasContent };

@@ -1,10 +1,5 @@
 import { Loading } from "@solidjs/web";
-import {
-	Map,
-	MapProvider,
-	NavigationControl,
-	useMapById,
-} from "maplibre-solidjs";
+import { Map, MapProvider, NavigationControl, useMapById } from "maplibre-solidjs";
 import { createSignal, For } from "solid-js";
 import { basemap } from "../theme";
 
@@ -27,9 +22,7 @@ function Toolbar() {
 						class="rounded-md bg-slate-100 px-2.5 py-1 text-xs hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700"
 						// Reading main() here is what makes <Loading> wait for the map.
 						disabled={!main()}
-						onClick={() =>
-							main().flyTo({ center: place.center, zoom: place.zoom })
-						}
+						onClick={() => main().flyTo({ center: place.center, zoom: place.zoom })}
 					>
 						{place.name}
 					</button>

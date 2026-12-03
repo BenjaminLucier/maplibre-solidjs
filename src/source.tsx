@@ -27,11 +27,7 @@ import {
 } from "solid-js";
 import { useMapContext } from "./context.js";
 import { equal, without } from "./internal/equal.js";
-import {
-	bindEvents,
-	type CoversEvents,
-	type EventProps,
-} from "./internal/events.js";
+import { bindEvents, type CoversEvents, type EventProps } from "./internal/events.js";
 import { generateId, specOf } from "./internal/props.js";
 import { attempt, reconcile } from "./internal/reconcile.js";
 import { applyRef } from "./internal/ref.js";
@@ -45,10 +41,7 @@ export const SOURCE_EVENTS = {
 	onError: "error",
 } as const satisfies Record<string, keyof SourceEventType>;
 SOURCE_EVENTS satisfies CoversEvents<typeof SOURCE_EVENTS, SourceEventType>;
-export type SourceEventProps = EventProps<
-	typeof SOURCE_EVENTS,
-	SourceEventType
->;
+export type SourceEventProps = EventProps<typeof SOURCE_EVENTS, SourceEventType>;
 
 /** The specification and the instance MapLibre creates for each source type. */
 interface SourceTypes {
@@ -176,12 +169,9 @@ export function Source(props: SourceProps): JSX.Element {
 	const ctx = useMapContext();
 	const fallbackId = generateId("source");
 	const id = createMemo(() => props.id ?? fallbackId);
-	const [instance, setInstance] = createSignal<SourceInstance | undefined>(
-		undefined,
-		{
-			equals: false,
-		},
-	);
+	const [instance, setInstance] = createSignal<SourceInstance | undefined>(undefined, {
+		equals: false,
+	});
 
 	const spec = createMemo(() => ({
 		...specOf<SourceSpecification>(props, (key) => OWN_PROPS.has(key)),
@@ -212,8 +202,7 @@ export function Source(props: SourceProps): JSX.Element {
 		style: (map, source) => map.getSource(source.id) === source,
 		instance(source) {
 			setInstance(() => source);
-			if (source)
-				applyRef(untrack(() => props.ref) as JSX.Ref<SourceInstance>, source);
+			if (source) applyRef(untrack(() => props.ref) as JSX.Ref<SourceInstance>, source);
 		},
 	});
 
@@ -227,14 +216,9 @@ export function Source(props: SourceProps): JSX.Element {
 		({ source, lod }) => {
 			if (!source || (!lod && !lodApplied)) return;
 			lodApplied = lod !== undefined;
-			const { maxZoomLevelsOnScreen, tileCountMaxMinRatio } =
-				lod ?? DEFAULT_TILE_LOD;
+			const { maxZoomLevelsOnScreen, tileCountMaxMinRatio } = lod ?? DEFAULT_TILE_LOD;
 			attempt(ctx.map, () =>
-				ctx.map.setSourceTileLodParams(
-					maxZoomLevelsOnScreen,
-					tileCountMaxMinRatio,
-					source.id,
-				),
+				ctx.map.setSourceTileLodParams(maxZoomLevelsOnScreen, tileCountMaxMinRatio, source.id),
 			);
 		},
 	);
@@ -253,29 +237,19 @@ function updateSource(
 		SOURCE_SETTERS[next.type as keyof typeof SOURCE_SETTERS] ?? [];
 	if (!equal(without(prev, settable), without(next, settable))) return false;
 	const changed = (key: string) =>
-		!equal(
-			(prev as Record<string, unknown>)[key],
-			(next as Record<string, unknown>)[key],
-		);
+		!equal((prev as Record<string, unknown>)[key], (next as Record<string, unknown>)[key]);
 
 	switch (next.type) {
 		case "geojson": {
 			const geojson = source as GeoJSONSource;
 			const before = prev as GeoJSONSourceSpecification;
 			if (changed("data")) geojson.setData(next.data);
-			if (
-				changed("cluster") ||
-				changed("clusterRadius") ||
-				changed("clusterMaxZoom")
-			) {
+			if (changed("cluster") || changed("clusterRadius") || changed("clusterMaxZoom")) {
 				const options: Parameters<GeoJSONSource["setClusterOptions"]>[0] = {};
 				if (next.cluster !== undefined) options.cluster = next.cluster;
-				if (next.clusterRadius !== undefined)
-					options.clusterRadius = next.clusterRadius;
-				if (next.clusterMaxZoom !== undefined)
-					options.clusterMaxZoom = next.clusterMaxZoom;
-				if (before.cluster && next.cluster === undefined)
-					options.cluster = false;
+				if (next.clusterRadius !== undefined) options.clusterRadius = next.clusterRadius;
+				if (next.clusterMaxZoom !== undefined) options.clusterMaxZoom = next.clusterMaxZoom;
+				if (before.cluster && next.cluster === undefined) options.cluster = false;
 				geojson.setClusterOptions(options);
 			}
 			return true;
@@ -306,8 +280,7 @@ function updateSource(
 		}
 		case "video":
 		case "canvas":
-			if (changed("coordinates"))
-				(source as ImageSource).setCoordinates(next.coordinates);
+			if (changed("coordinates")) (source as ImageSource).setCoordinates(next.coordinates);
 			return true;
 	}
 }

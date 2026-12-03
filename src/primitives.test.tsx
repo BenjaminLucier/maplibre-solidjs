@@ -105,9 +105,7 @@ describe("createMapState", () => {
 		const { map, host } = rendered;
 		expect(host.querySelector("p")).not.toBeNull();
 		await styleLoaded(map);
-		await vi.waitFor(() =>
-			expect(host.querySelector("output")?.textContent).toBe("1"),
-		);
+		await vi.waitFor(() => expect(host.querySelector("output")?.textContent).toBe("1"));
 		map.zoomTo(4, { duration: 0 });
 		await tick();
 		expect(host.querySelector("output")?.textContent).toBe("4");

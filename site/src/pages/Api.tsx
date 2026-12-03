@@ -48,8 +48,7 @@ const GROUPS: { title: string; entries: Entry[] }[] = [
 			{
 				name: "<MapImage>",
 				maplibre: "addImage / updateImage",
-				notes:
-					"From an image, ImageData or bitmap, or from url through loadImage.",
+				notes: "From an image, ImageData or bitmap, or from url through loadImage.",
 			},
 			{
 				name: "<FeatureState>",
@@ -126,8 +125,7 @@ const GROUPS: { title: string; entries: Entry[] }[] = [
 			{
 				name: "<AttributionControl>, <LogoControl>",
 				maplibre: "AttributionControl, LogoControl",
-				notes:
-					"Pass attributionControl={false} to <Map> when placing your own.",
+				notes: "Pass attributionControl={false} to <Map> when placing your own.",
 			},
 			{
 				name: "<TerrainControl>, <GlobeControl>",
@@ -147,8 +145,7 @@ const GROUPS: { title: string; entries: Entry[] }[] = [
 			{
 				name: "useMapById(id)",
 				maplibre: "–",
-				notes:
-					"A map inside the enclosing <MapProvider>, pending until it exists and is ready.",
+				notes: "A map inside the enclosing <MapProvider>, pending until it exists and is ready.",
 			},
 			{
 				name: "createMapState(read, events)",
@@ -163,8 +160,7 @@ const GROUPS: { title: string; entries: Entry[] }[] = [
 			{
 				name: "useSourceId()",
 				maplibre: "–",
-				notes:
-					"The enclosing <Source>'s id, for your own layer-like components.",
+				notes: "The enclosing <Source>'s id, for your own layer-like components.",
 			},
 		],
 	},
@@ -196,8 +192,7 @@ const GROUPS: { title: string; entries: Entry[] }[] = [
 			{
 				name: "MAP_PROPERTIES",
 				maplibre: "Map setters, properties",
-				notes:
-					"How the props outside MapOptions (padding, debug flags, …) reach the map.",
+				notes: "How the props outside MapOptions (padding, debug flags, …) reach the map.",
 			},
 			{
 				name: "MAP_EVENTS, LAYER_EVENTS",
@@ -223,8 +218,7 @@ const GROUPS: { title: string; entries: Entry[] }[] = [
 			{
 				name: "MARKER_OPTION_KINDS",
 				maplibre: "MarkerOptions",
-				notes:
-					"How <Marker> applies each option: setter, or init to re-create the marker.",
+				notes: "How <Marker> applies each option: setter, or init to re-create the marker.",
 			},
 			{
 				name: "POPUP_EVENTS",
@@ -234,8 +228,7 @@ const GROUPS: { title: string; entries: Entry[] }[] = [
 			{
 				name: "POPUP_OPTION_KINDS",
 				maplibre: "PopupOptions",
-				notes:
-					"How <Popup> applies each option: setter, or init to re-create the popup.",
+				notes: "How <Popup> applies each option: setter, or init to re-create the popup.",
 			},
 			{
 				name: "GEOLOCATE_CONTROL_EVENTS",
@@ -256,20 +249,15 @@ export default function Api() {
 	usePageTitle(() => "API");
 	return (
 		<div class="mx-auto max-w-6xl px-4 py-10">
-			<h1 class="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-				API
-			</h1>
+			<h1 class="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">API</h1>
 			<p class="mt-3 max-w-3xl text-slate-600 dark:text-slate-400">
-				Prop types come from <code>maplibre-gl</code>, so your editor shows the
-				full list for each component. The exported tables, listed at the end,
-				say exactly how each prop is applied.
+				Prop types come from <code>maplibre-gl</code>, so your editor shows the full list for each
+				component. The exported tables, listed at the end, say exactly how each prop is applied.
 			</p>
 			<For each={GROUPS}>
 				{(group) => (
 					<section class="mt-10">
-						<h2 class="mb-3 text-xl font-semibold text-slate-900 dark:text-white">
-							{group.title}
-						</h2>
+						<h2 class="mb-3 text-xl font-semibold text-slate-900 dark:text-white">{group.title}</h2>
 						<div class="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
 							<table class="w-full text-left text-sm">
 								<thead class="bg-slate-50 text-slate-900 dark:bg-slate-900 dark:text-white">

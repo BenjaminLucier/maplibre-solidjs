@@ -10,11 +10,7 @@ import type {
 import { createMemo, untrack } from "solid-js";
 import { type MapContextValue, useMapContext } from "./context.js";
 import { changedKeys, equal } from "./internal/equal.js";
-import {
-	bindEvents,
-	type CoversEvents,
-	type EventProps,
-} from "./internal/events.js";
+import { bindEvents, type CoversEvents, type EventProps } from "./internal/events.js";
 import { generateId, specOf } from "./internal/props.js";
 import { reconcile } from "./internal/reconcile.js";
 import { applyRef } from "./internal/ref.js";
@@ -39,10 +35,7 @@ export const LAYER_EVENTS = {
 	onTouchCancel: "touchcancel",
 } as const satisfies Record<string, keyof MapLayerEventType>;
 LAYER_EVENTS satisfies CoversEvents<typeof LAYER_EVENTS, MapLayerEventType>;
-export type LayerEventProps = EventProps<
-	typeof LAYER_EVENTS,
-	MapLayerEventType
->;
+export type LayerEventProps = EventProps<typeof LAYER_EVENTS, MapLayerEventType>;
 
 /** The style layer MapLibre creates for a `<Layer>`. */
 export type StyleLayer = NonNullable<ReturnType<MapLibreMap["getLayer"]>>;
@@ -68,9 +61,7 @@ interface LayerOwnProps {
 export type LayerProps = LayerSpecification extends infer Spec
 	? Spec extends LayerSpecification
 		? AllowUndefined<Omit<Spec, "id" | "source" | "paint" | "layout">> &
-				("source" extends keyof Spec
-					? { source?: string | undefined }
-					: unknown) &
+				("source" extends keyof Spec ? { source?: string | undefined } : unknown) &
 				("paint" extends keyof Spec
 					? { paint?: AllowUndefined<NonNullable<Spec["paint"]>> | undefined }
 					: unknown) &
@@ -87,12 +78,7 @@ type LayerSpec = LayerSpecification & {
 	before?: string | undefined;
 };
 
-const OWN_PROPS = new Set([
-	"id",
-	"beforeId",
-	"ref",
-	...Object.keys(LAYER_EVENTS),
-]);
+const OWN_PROPS = new Set(["id", "beforeId", "ref", ...Object.keys(LAYER_EVENTS)]);
 
 /**
  * A MapLibre style layer: `map.addLayer(spec, beforeId)`, removed on unmount.
@@ -160,41 +146,23 @@ export function Layer(props: LayerProps): JSX.Element {
 const RECREATE = ["id", "type", "source", "source-layer", "metadata"];
 
 /** Applies a changed specification in place, if it can. */
-function updateLayer(
-	map: MapLibreMap,
-	prev: LayerSpec,
-	next: LayerSpec,
-): boolean {
+function updateLayer(map: MapLibreMap, prev: LayerSpec, next: LayerSpec): boolean {
 	const p = prev as Record<string, unknown>;
 	const n = next as Record<string, unknown>;
 	if (RECREATE.some((key) => !equal(p[key], n[key]))) return false;
 	const { id } = next;
 	const paint = n["paint"] as Record<string, unknown> | undefined;
 	for (const key of changedKeys(p["paint"] as typeof paint, paint)) {
-		map.setPaintProperty(
-			id,
-			key as keyof AllPaintProperties,
-			paint?.[key] as never,
-		);
+		map.setPaintProperty(id, key as keyof AllPaintProperties, paint?.[key] as never);
 	}
 	const layout = n["layout"] as Record<string, unknown> | undefined;
 	for (const key of changedKeys(p["layout"] as typeof layout, layout)) {
-		map.setLayoutProperty(
-			id,
-			key as keyof AllLayoutProperties,
-			layout?.[key] as never,
-		);
+		map.setLayoutProperty(id, key as keyof AllLayoutProperties, layout?.[key] as never);
 	}
 	if (!equal(p["filter"], n["filter"])) {
-		map.setFilter(
-			id,
-			(n["filter"] as Parameters<MapLibreMap["setFilter"]>[1]) ?? null,
-		);
+		map.setFilter(id, (n["filter"] as Parameters<MapLibreMap["setFilter"]>[1]) ?? null);
 	}
-	if (
-		!equal(p["minzoom"], n["minzoom"]) ||
-		!equal(p["maxzoom"], n["maxzoom"])
-	) {
+	if (!equal(p["minzoom"], n["minzoom"]) || !equal(p["maxzoom"], n["maxzoom"])) {
 		map.setLayerZoomRange(
 			id,
 			(n["minzoom"] as number | undefined) ?? 0,
@@ -229,10 +197,7 @@ export function CustomLayer(props: CustomLayerProps): JSX.Element {
 	const ctx = useMapContext();
 	const before = createBeforeId(ctx, () => props.beforeId);
 
-	reconcile<
-		{ layer: CustomLayerInterface; before: string | undefined },
-		string
-	>(ctx, {
+	reconcile<{ layer: CustomLayerInterface; before: string | undefined }, string>(ctx, {
 		spec: () => ({ layer: props.layer, before: before() }),
 		create(map, { layer, before }) {
 			map.addLayer(layer, before);

@@ -21,10 +21,7 @@ export interface Rendered {
  * Renders `<Map>` into the document with an empty style. `props` is read
  * reactively, so tests can pass getters backed by signals.
  */
-export function renderMap(
-	children?: () => JSX.Element,
-	props: Partial<MapProps> = {},
-): Rendered {
+export function renderMap(children?: () => JSX.Element, props: Partial<MapProps> = {}): Rendered {
 	const host = document.createElement("div");
 	document.body.append(host);
 	let map: MapLibreMap | undefined;
@@ -75,7 +72,6 @@ export function captureDiagnostics(): { stop(): string[] } {
 	const capture = OBSERVE?.diagnostics.capture();
 	if (!capture) throw new Error("Solid's diagnostics need its dev build");
 	return {
-		stop: () =>
-			capture.stop().map((event) => `${event.code}: ${event.message}`),
+		stop: () => capture.stop().map((event) => `${event.code}: ${event.message}`),
 	};
 }

@@ -3,13 +3,7 @@ import { createSignal, Show } from "solid-js";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { FeatureState } from "./feature-state.js";
 import { Source } from "./source.js";
-import {
-	captureDiagnostics,
-	type Rendered,
-	renderMap,
-	styleLoaded,
-	tick,
-} from "./test/render.js";
+import { captureDiagnostics, type Rendered, renderMap, styleLoaded, tick } from "./test/render.js";
 
 let rendered: Rendered | undefined;
 afterEach(() => {
@@ -101,8 +95,6 @@ describe("FeatureState", () => {
 		expect(map.getFeatureState({ source: "points", id: 1 })).toEqual({
 			hover: true,
 		});
-		expect(
-			diagnostics.stop().filter((d) => d.startsWith("EFFECT_RELAY_TEAR")),
-		).toEqual([]);
+		expect(diagnostics.stop().filter((d) => d.startsWith("EFFECT_RELAY_TEAR"))).toEqual([]);
 	});
 });

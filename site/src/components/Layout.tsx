@@ -1,11 +1,4 @@
-import {
-	BookOpen,
-	Code,
-	Map as MapIcon,
-	Moon,
-	Sun,
-	SunMoon,
-} from "@lucide/solid";
+import { BookOpen, Code, Map as MapIcon, Moon, Sun, SunMoon } from "@lucide/solid";
 import { type JSX, Loading } from "@solidjs/web";
 import { For } from "solid-js";
 import { paths } from "../router";
@@ -85,11 +78,7 @@ export function Layout(props: { children?: JSX.Element }) {
 			<main class="flex-1">
 				{/* Pages load lazily; the header stays up meanwhile. */}
 				<Loading
-					fallback={
-						<div class="mx-auto max-w-6xl px-4 py-10 text-sm text-slate-500">
-							Loading…
-						</div>
-					}
+					fallback={<div class="mx-auto max-w-6xl px-4 py-10 text-sm text-slate-500">Loading…</div>}
 				>
 					{props.children}
 				</Loading>
@@ -97,10 +86,7 @@ export function Layout(props: { children?: JSX.Element }) {
 			<footer class="border-t border-slate-200 py-8 text-sm text-slate-500 dark:border-slate-800 dark:text-slate-400">
 				<div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4">
 					<span>MIT OR Apache-2.0</span>
-					<a
-						class="hover:text-slate-900 dark:hover:text-white"
-						href={REPOSITORY}
-					>
+					<a class="hover:text-slate-900 dark:hover:text-white" href={REPOSITORY}>
 						GitHub
 					</a>
 					<a

@@ -17,9 +17,7 @@ export function generateId(kind: string): string {
  */
 export function specOf<T>(props: object, hidden: (key: string) => boolean): T {
 	const spec: Record<string, unknown> = {};
-	for (const [key, value] of Object.entries(
-		omit(props as Record<string, unknown>, hidden),
-	)) {
+	for (const [key, value] of Object.entries(omit(props as Record<string, unknown>, hidden))) {
 		if (value !== undefined) spec[key] = value;
 	}
 	return spec as T;

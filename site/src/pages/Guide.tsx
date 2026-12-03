@@ -35,26 +35,19 @@ export default function Guide() {
 				</nav>
 			</aside>
 			<article class="prose-doc min-w-0 max-w-3xl">
-				<h1 class="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-					Guide
-				</h1>
+				<h1 class="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">Guide</h1>
 
 				<h2 id="install">Install</h2>
-				<CodeBlock
-					code="pnpm add maplibre-solidjs maplibre-gl solid-js @solidjs/web"
-					lang="sh"
-				/>
+				<CodeBlock code="pnpm add maplibre-solidjs maplibre-gl solid-js @solidjs/web" lang="sh" />
 				<p>
-					Peer dependencies are <code>solid-js</code> 2,{" "}
-					<code>@solidjs/web</code> 2 and <code>maplibre-gl</code> 6.16 or
-					later. Import MapLibre's stylesheet once:
+					Peer dependencies are <code>solid-js</code> 2, <code>@solidjs/web</code> 2 and{" "}
+					<code>maplibre-gl</code> 6.16 or later. Import MapLibre's stylesheet once:
 				</p>
 				<CodeBlock code={`import "maplibre-gl/dist/maplibre-gl.css";`} />
 				<p>
-					MapLibre finds its web worker relative to its own module at runtime,
-					which bundlers can't follow, so production builds ship without it.
-					With Vite, bundle the worker explicitly and hand MapLibre its URL,
-					once, before the first map:
+					MapLibre finds its web worker relative to its own module at runtime, which bundlers can't
+					follow, so production builds ship without it. With Vite, bundle the worker explicitly and
+					hand MapLibre its URL, once, before the first map:
 				</p>
 				<CodeBlock
 					code={`import { setWorkerUrl } from "maplibre-gl";
@@ -93,20 +86,15 @@ export function App() {
 }`}
 				/>
 				<p>
-					<code>&lt;Map&gt;</code> takes every MapLibre <code>MapOptions</code>{" "}
-					option except <code>container</code> as a prop. Its{" "}
-					<code>&lt;div&gt;</code> needs a size: give it{" "}
-					<code>containerStyle</code> or a <code>class</code>, or pass{" "}
-					<code>container</code> to render into an element you already have.{" "}
-					<code>ref</code> receives the <code>maplibregl.Map</code> as soon as
-					it is constructed.
+					<code>&lt;Map&gt;</code> takes every MapLibre <code>MapOptions</code> option except{" "}
+					<code>container</code> as a prop. Its <code>&lt;div&gt;</code> needs a size: give it{" "}
+					<code>containerStyle</code> or a <code>class</code>, or pass <code>container</code> to
+					render into an element you already have. <code>ref</code> receives the{" "}
+					<code>maplibregl.Map</code> as soon as it is constructed.
 				</p>
 
 				<h2 id="props">How props are applied</h2>
-				<p>
-					After construction, each kind of prop reaches MapLibre the way
-					MapLibre allows:
-				</p>
+				<p>After construction, each kind of prop reaches MapLibre the way MapLibre allows:</p>
 				<div class="overflow-x-auto">
 					<table>
 						<thead>
@@ -118,12 +106,10 @@ export function App() {
 						<tbody>
 							<tr>
 								<td>
-									Options with a setter: <code>minZoom</code>,{" "}
-									<code>maxBounds</code>, <code>pixelRatio</code>, …
+									Options with a setter: <code>minZoom</code>, <code>maxBounds</code>,{" "}
+									<code>pixelRatio</code>, …
 								</td>
-								<td>
-									The setter. Removing the prop restores MapLibre's default.
-								</td>
+								<td>The setter. Removing the prop restores MapLibre's default.</td>
 							</tr>
 							<tr>
 								<td>
@@ -135,13 +121,12 @@ export function App() {
 							</tr>
 							<tr>
 								<td>
-									Camera: <code>center</code>, <code>zoom</code>,{" "}
-									<code>bearing</code>, <code>pitch</code>, <code>roll</code>,{" "}
-									<code>elevation</code>
+									Camera: <code>center</code>, <code>zoom</code>, <code>bearing</code>,{" "}
+									<code>pitch</code>, <code>roll</code>, <code>elevation</code>
 								</td>
 								<td>
-									<code>jumpTo</code>, skipped when the map is already there, so
-									props fed from <code>onMove</code> don't fight the user
+									<code>jumpTo</code>, skipped when the map is already there, so props fed from{" "}
+									<code>onMove</code> don't fight the user
 								</td>
 							</tr>
 							<tr>
@@ -157,8 +142,7 @@ export function App() {
 									<code>style</code>
 								</td>
 								<td>
-									<code>setStyle</code>, diffed; components' sources and layers
-									are carried over
+									<code>setStyle</code>, diffed; components' sources and layers are carried over
 								</td>
 							</tr>
 							<tr>
@@ -171,15 +155,14 @@ export function App() {
 							</tr>
 							<tr>
 								<td>
-									<code>padding</code>, <code>verticalFieldOfView</code>, debug
-									flags like <code>showTileBoundaries</code>
+									<code>padding</code>, <code>verticalFieldOfView</code>, debug flags like{" "}
+									<code>showTileBoundaries</code>
 								</td>
 								<td>Their setters and properties</td>
 							</tr>
 							<tr>
 								<td>
-									Everything else: <code>hash</code>,{" "}
-									<code>canvasContextAttributes</code>, …
+									Everything else: <code>hash</code>, <code>canvasContextAttributes</code>, …
 								</td>
 								<td>Construction only, as with MapLibre itself</td>
 							</tr>
@@ -187,23 +170,20 @@ export function App() {
 					</table>
 				</div>
 				<p>
-					Other components work the same way: a <code>&lt;Layer&gt;</code>'s{" "}
-					<code>paint</code> goes through <code>setPaintProperty</code> one
-					property at a time, a GeoJSON <code>&lt;Source&gt;</code>'s{" "}
-					<code>data</code> through <code>setData</code>, a{" "}
-					<code>&lt;Marker&gt;</code>'s <code>lngLat</code> through{" "}
-					<code>setLngLat</code>. Only options MapLibre can't change re-create
-					the thing they belong to.
+					Other components work the same way: a <code>&lt;Layer&gt;</code>'s <code>paint</code> goes
+					through <code>setPaintProperty</code> one property at a time, a GeoJSON{" "}
+					<code>&lt;Source&gt;</code>'s <code>data</code> through <code>setData</code>, a{" "}
+					<code>&lt;Marker&gt;</code>'s <code>lngLat</code> through <code>setLngLat</code>. Only
+					options MapLibre can't change re-create the thing they belong to.
 				</p>
 
 				<h2 id="events">Events</h2>
 				<p>
-					Every event is an <code>on*</code> prop typed with MapLibre's event:{" "}
-					<code>onLoad</code> and <code>onMoveEnd</code> on the map,{" "}
-					<code>onClick</code> and <code>onMouseEnter</code> on a layer (scoped
-					to its features), <code>onDragEnd</code> on a marker,{" "}
-					<code>onClose</code> on a popup, <code>onGeolocate</code> on the
-					geolocate control. Swapping a handler doesn't resubscribe.
+					Every event is an <code>on*</code> prop typed with MapLibre's event: <code>onLoad</code>{" "}
+					and <code>onMoveEnd</code> on the map, <code>onClick</code> and <code>onMouseEnter</code>{" "}
+					on a layer (scoped to its features), <code>onDragEnd</code> on a marker,{" "}
+					<code>onClose</code> on a popup, <code>onGeolocate</code> on the geolocate control.
+					Swapping a handler doesn't resubscribe.
 				</p>
 				<CodeBlock
 					code={`<Layer
@@ -219,12 +199,11 @@ export function App() {
 
 				<h2 id="content">Sources, layers and more</h2>
 				<p>
-					Layers inside a <code>&lt;Source&gt;</code> use it without a{" "}
-					<code>source</code> prop, and wait for a source named by id. Layer
-					props are the style specification for their <code>type</code>, so{" "}
-					<code>paint</code> and <code>layout</code> are type-checked per layer
-					type. See the <a href={paths.api}>API overview</a> for every component
-					and the <a href={paths.examples}>examples</a> for each in use.
+					Layers inside a <code>&lt;Source&gt;</code> use it without a <code>source</code> prop, and
+					wait for a source named by id. Layer props are the style specification for their{" "}
+					<code>type</code>, so <code>paint</code> and <code>layout</code> are type-checked per
+					layer type. See the <a href={paths.api}>API overview</a> for every component and the{" "}
+					<a href={paths.examples}>examples</a> for each in use.
 				</p>
 				<CodeBlock
 					code={`<Source type="geojson" data={points()} cluster clusterRadius={50}>
@@ -233,19 +212,17 @@ export function App() {
 </Source>`}
 				/>
 				<p>
-					A <code>&lt;Popup&gt;</code>'s <code>html</code> goes to MapLibre's{" "}
-					<code>setHTML</code> as it is, without sanitising. Sanitise untrusted
-					content first, or use <code>text</code> or children, which are
-					inserted as text and DOM nodes.
+					A <code>&lt;Popup&gt;</code>'s <code>html</code> goes to MapLibre's <code>setHTML</code>{" "}
+					as it is, without sanitising. Sanitise untrusted content first, or use <code>text</code>{" "}
+					or children, which are inserted as text and DOM nodes.
 				</p>
 
 				<h2 id="pending">The map is pending until ready</h2>
 				<p>
-					<code>useMap()</code> returns the enclosing map as an accessor that is{" "}
-					<em>pending</em> until its style has loaded, and again while MapLibre
-					rebuilds the style from scratch. Read it in a tracking scope and Solid
-					waits: effects hold, and a <code>&lt;Loading&gt;</code> boundary shows
-					its fallback. A diffed <code>setStyle</code> keeps the map usable
+					<code>useMap()</code> returns the enclosing map as an accessor that is <em>pending</em>{" "}
+					until its style has loaded, and again while MapLibre rebuilds the style from scratch. Read
+					it in a tracking scope and Solid waits: effects hold, and a <code>&lt;Loading&gt;</code>{" "}
+					boundary shows its fallback. A diffed <code>setStyle</code> keeps the map usable
 					throughout, so the map stays ready while it switches.
 				</p>
 				<CodeBlock
@@ -264,17 +241,13 @@ function Zoom() {
   </Loading>
 </Map>`}
 				/>
-				<p>
-					The map itself is constructed synchronously, so a pending child never
-					holds it back.
-				</p>
+				<p>The map itself is constructed synchronously, so a pending child never holds it back.</p>
 
 				<h2 id="async">Async props</h2>
 				<p>
-					Any prop may be an async value, such as a <code>createMemo</code> that
-					returns a promise. The component adds its source, layer or image once
-					the value has resolved, and reports a rejection as a map{" "}
-					<code>error</code> event. <code>&lt;MapImage url&gt;</code> loads its
+					Any prop may be an async value, such as a <code>createMemo</code> that returns a promise.
+					The component adds its source, layer or image once the value has resolved, and reports a
+					rejection as a map <code>error</code> event. <code>&lt;MapImage url&gt;</code> loads its
 					image through <code>map.loadImage</code> the same way.
 				</p>
 				<CodeBlock
@@ -288,39 +261,35 @@ function Zoom() {
 				<h2 id="primitives">Primitives</h2>
 				<ul>
 					<li>
-						<code>createMapState(read, events)</code>: an accessor over any map
-						state, re-read when one of <code>events</code> fires, pending until
-						the map is ready.
+						<code>createMapState(read, events)</code>: an accessor over any map state, re-read when
+						one of <code>events</code> fires, pending until the map is ready.
 					</li>
 					<li>
 						<code>createMapEvent(type, listener)</code> and{" "}
-						<code>createMapEvent(type, layer, listener)</code>: a listener that
-						lives as long as its owner. <code>layer</code> may be an accessor.
+						<code>createMapEvent(type, layer, listener)</code>: a listener that lives as long as its
+						owner. <code>layer</code> may be an accessor.
 					</li>
 					<li>
-						<code>&lt;MapProvider&gt;</code> and <code>useMapById(id)</code>:
-						reach a <code>&lt;Map id&gt;</code> from outside it, pending until
-						that map has mounted and loaded. A map is registered under the{" "}
-						<code>id</code> it was created with; changing <code>id</code>{" "}
-						afterwards doesn't re-register it.
+						<code>&lt;MapProvider&gt;</code> and <code>useMapById(id)</code>: reach a{" "}
+						<code>&lt;Map id&gt;</code> from outside it, pending until that map has mounted and
+						loaded. A map is registered under the <code>id</code> it was created with; changing{" "}
+						<code>id</code> afterwards doesn't re-register it.
 					</li>
 				</ul>
 
 				<h2 id="globals">Global functions</h2>
 				<p>
-					MapLibre's global functions (<code>setWorkerUrl</code>,{" "}
-					<code>addProtocol</code>, <code>setRTLTextPlugin</code>,{" "}
-					<code>prewarm</code>, …) don't need a component: import them from{" "}
-					<code>maplibre-gl</code> and call them before rendering a map.
+					MapLibre's global functions (<code>setWorkerUrl</code>, <code>addProtocol</code>,{" "}
+					<code>setRTLTextPlugin</code>, <code>prewarm</code>, …) don't need a component: import
+					them from <code>maplibre-gl</code> and call them before rendering a map.
 				</p>
 
 				<h2 id="server">Server rendering</h2>
 				<p>
-					MapLibre needs a browser, so on the server <code>&lt;Map&gt;</code>{" "}
-					renders an empty <code>&lt;div&gt;</code> with its <code>id</code>,{" "}
-					<code>class</code> and <code>containerStyle</code>, and doesn't render
-					its children: the map, and the sources, layers, markers and the rest
-					inside it, exist only in the browser.
+					MapLibre needs a browser, so on the server <code>&lt;Map&gt;</code> renders an empty{" "}
+					<code>&lt;div&gt;</code> with its <code>id</code>, <code>class</code> and{" "}
+					<code>containerStyle</code>, and doesn't render its children: the map, and the sources,
+					layers, markers and the rest inside it, exist only in the browser.
 				</p>
 			</article>
 		</div>

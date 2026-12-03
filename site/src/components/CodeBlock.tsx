@@ -3,11 +3,7 @@ import { createMemo, createSignal, For, Show } from "solid-js";
 import { highlight, type Language } from "../highlight";
 
 /** Syntax-highlighted source code with a copy button. */
-export function CodeBlock(props: {
-	code: string;
-	lang?: Language;
-	class?: string;
-}) {
+export function CodeBlock(props: { code: string; lang?: Language; class?: string }) {
 	const [copied, setCopied] = createSignal(false);
 	const code = () => props.code.trimEnd();
 	const tokens = createMemo(() => highlight(code(), props.lang ?? "tsx"));
@@ -38,9 +34,7 @@ export function CodeBlock(props: {
 									<>
 										{index() > 0 ? "\n" : ""}
 										<For each={line}>
-											{(token) => (
-												<span style={token.htmlStyle}>{token.content}</span>
-											)}
+											{(token) => <span style={token.htmlStyle}>{token.content}</span>}
 										</For>
 									</>
 								)}

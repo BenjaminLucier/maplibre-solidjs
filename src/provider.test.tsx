@@ -42,9 +42,7 @@ describe("MapProvider", () => {
 			await tick();
 			if (!map) throw new Error("no map");
 			await styleLoaded(map);
-			await vi.waitFor(() =>
-				expect(host.querySelector("output")?.textContent).toBe("5"),
-			);
+			await vi.waitFor(() => expect(host.querySelector("output")?.textContent).toBe("5"));
 		} finally {
 			dispose();
 			host.remove();
@@ -56,8 +54,6 @@ describe("MapProvider", () => {
 			useMapById("x");
 			return null;
 		}
-		expect(() =>
-			render(() => <Child />, document.createElement("div")),
-		).toThrow();
+		expect(() => render(() => <Child />, document.createElement("div"))).toThrow();
 	});
 });

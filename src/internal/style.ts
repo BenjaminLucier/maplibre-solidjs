@@ -32,9 +32,7 @@ export function createBeforeId(
 	return createMemo(() => {
 		const before = beforeId();
 		if (before === undefined) return undefined;
-		return watchStyle(ctx, ctx.map.getLayer(before) !== undefined)
-			? before
-			: undefined;
+		return watchStyle(ctx, ctx.map.getLayer(before) !== undefined) ? before : undefined;
 	});
 }
 

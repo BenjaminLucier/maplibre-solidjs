@@ -11,8 +11,7 @@ export const EXAMPLES: ExampleInfo[] = [
 	{
 		id: "basic",
 		title: "A map with controls",
-		description:
-			"The built-in navigation, geolocate, fullscreen and scale controls.",
+		description: "The built-in navigation, geolocate, fullscreen and scale controls.",
 	},
 	{
 		id: "markers",
@@ -23,20 +22,17 @@ export const EXAMPLES: ExampleInfo[] = [
 	{
 		id: "reactive-layer",
 		title: "Reactive paint and filters",
-		description:
-			"Signals drive paint properties and filters, updated in place.",
+		description: "Signals drive paint properties and filters, updated in place.",
 	},
 	{
 		id: "clusters",
 		title: "Clustered GeoJSON",
-		description:
-			"Clustering, layer events, zooming into clusters and a popup per point.",
+		description: "Clustering, layer events, zooming into clusters and a popup per point.",
 	},
 	{
 		id: "async-data",
 		title: "Async data",
-		description:
-			"An async memo as GeoJSON data, <Loading>, and createMapState.",
+		description: "An async memo as GeoJSON data, <Loading>, and createMapState.",
 	},
 	{
 		id: "style-switch",

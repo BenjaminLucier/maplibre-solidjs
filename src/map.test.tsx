@@ -5,13 +5,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { useMap } from "./context.js";
 import { Map, type MapProps } from "./map.js";
 import type { MAP_OPTION_SETTERS } from "./map-options.js";
-import {
-	EMPTY_STYLE,
-	type Rendered,
-	renderMap,
-	styleLoaded,
-	tick,
-} from "./test/render.js";
+import { EMPTY_STYLE, type Rendered, renderMap, styleLoaded, tick } from "./test/render.js";
 
 interface SetterCase {
 	/** A value that differs from MapLibre's default. */
@@ -146,9 +140,7 @@ describe("Map", () => {
 		document.body.append(element);
 		let map: MapLibreMap | undefined;
 		const dispose = render(
-			() => (
-				<Map container={element} style={EMPTY_STYLE} ref={(m) => (map = m)} />
-			),
+			() => <Map container={element} style={EMPTY_STYLE} ref={(m) => (map = m)} />,
 			document.body,
 		);
 		expect(map?.getContainer()).toBe(element);
@@ -172,9 +164,7 @@ describe("Map", () => {
 
 	test("applies changed setter options", async () => {
 		const [maxZoom, setMaxZoom] = createSignal<number | undefined>(12);
-		const [renderWorldCopies, setRenderWorldCopies] = createSignal<
-			boolean | undefined
-		>(true);
+		const [renderWorldCopies, setRenderWorldCopies] = createSignal<boolean | undefined>(true);
 		rendered = renderMap(undefined, {
 			get maxZoom() {
 				return maxZoom();
@@ -197,12 +187,7 @@ describe("Map", () => {
 		expect(map.getRenderWorldCopies()).toBe(true);
 	});
 
-	test.each(
-		Object.entries(SETTER_CASES) as [
-			keyof typeof MAP_OPTION_SETTERS,
-			SetterCase,
-		][],
-	)(
+	test.each(Object.entries(SETTER_CASES) as [keyof typeof MAP_OPTION_SETTERS, SetterCase][])(
 		"restores MapLibre's default when %s is removed",
 		async (key, setterCase) => {
 			const fresh = renderMap();
@@ -292,9 +277,7 @@ describe("Map", () => {
 	});
 
 	test("fits changed bounds", async () => {
-		const [bounds, setBounds] = createSignal<[number, number, number, number]>([
-			0, 0, 10, 10,
-		]);
+		const [bounds, setBounds] = createSignal<[number, number, number, number]>([0, 0, 10, 10]);
 		rendered = renderMap(undefined, {
 			get bounds() {
 				return bounds();
@@ -343,9 +326,7 @@ describe("Map", () => {
 	test("swaps, adds and removes event handlers", async () => {
 		const first = vi.fn();
 		const second = vi.fn();
-		const [handler, setHandler] = createSignal<
-			((e: unknown) => void) | undefined
-		>(() => first);
+		const [handler, setHandler] = createSignal<((e: unknown) => void) | undefined>(() => first);
 		rendered = renderMap(undefined, {
 			get onResize() {
 				return handler();
@@ -462,9 +443,7 @@ describe("useMap", () => {
 		const { host, map } = rendered;
 		expect(host.querySelector("p")?.textContent).toBe("loading");
 		await styleLoaded(map);
-		await vi.waitFor(() =>
-			expect(host.querySelector("output")?.textContent).toBe("3"),
-		);
+		await vi.waitFor(() => expect(host.querySelector("output")?.textContent).toBe("3"));
 	});
 
 	test("throws outside a <Map>", () => {
@@ -472,8 +451,6 @@ describe("useMap", () => {
 			useMap();
 			return null;
 		}
-		expect(() =>
-			render(() => <Child />, document.createElement("div")),
-		).toThrow();
+		expect(() => render(() => <Child />, document.createElement("div"))).toThrow();
 	});
 });

@@ -14,18 +14,10 @@ export function Demo(props: { source: string; children: JSX.Element }) {
 	return (
 		<div class="space-y-3">
 			<div class="inline-flex gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
-				<button
-					type="button"
-					class={tabClass("demo")}
-					onClick={() => setTab("demo")}
-				>
+				<button type="button" class={tabClass("demo")} onClick={() => setTab("demo")}>
 					Demo
 				</button>
-				<button
-					type="button"
-					class={tabClass("code")}
-					onClick={() => setTab("code")}
-				>
+				<button type="button" class={tabClass("code")} onClick={() => setTab("code")}>
 					Code
 				</button>
 			</div>

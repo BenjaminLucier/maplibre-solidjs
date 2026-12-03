@@ -54,14 +54,9 @@ export interface ControlProps<Instance extends IControl = IControl> {
  * removes it on unmount. For your own controls; MapLibre's built-in ones
  * have their own components.
  */
-export function Control<Instance extends IControl>(
-	props: ControlProps<Instance>,
-): JSX.Element {
+export function Control<Instance extends IControl>(props: ControlProps<Instance>): JSX.Element {
 	const ctx = useMapContext();
-	reconcile<
-		{ control: Instance; position: ControlPosition | undefined },
-		Instance
-	>(ctx, {
+	reconcile<{ control: Instance; position: ControlPosition | undefined }, Instance>(ctx, {
 		spec: () => ({ control: props.control, position: props.position }),
 		create(map, { control, position }) {
 			map.addControl(control, position);
@@ -92,20 +87,11 @@ function builtIn<Options extends object, Instance extends IControl>(
 	const [control, setControl] = createSignal<Instance | undefined>(undefined, {
 		equals: false,
 	});
-	const hidden = new Set([
-		"position",
-		"ref",
-		...Object.keys(options.events ?? {}),
-	]);
+	const hidden = new Set(["position", "ref", ...Object.keys(options.events ?? {})]);
 
-	reconcile<
-		{ options: Options; position: ControlPosition | undefined },
-		Instance
-	>(ctx, {
+	reconcile<{ options: Options; position: ControlPosition | undefined }, Instance>(ctx, {
 		spec() {
-			const spec = options.spec
-				? options.spec()
-				: specOf<Options>(props, (key) => hidden.has(key));
+			const spec = options.spec ? options.spec() : specOf<Options>(props, (key) => hidden.has(key));
 			return spec && { options: spec, position: props.position };
 		},
 		create(map, { options, position }) {
@@ -131,8 +117,7 @@ function builtIn<Options extends object, Instance extends IControl>(
 		},
 	});
 
-	if (options.events)
-		bindEvents(control as Accessor<Evented | undefined>, props, options.events);
+	if (options.events) bindEvents(control as Accessor<Evented | undefined>, props, options.events);
 }
 
 export type NavigationControlProps = AllowUndefined<NavigationControlOptions> &
@@ -234,17 +219,14 @@ export function FullscreenControl(props: FullscreenControlProps): JSX.Element {
 	return null;
 }
 
-export type AttributionControlProps =
-	AllowUndefined<AttributionControlOptions> &
-		ControlOwnProps<MapLibreAttributionControl>;
+export type AttributionControlProps = AllowUndefined<AttributionControlOptions> &
+	ControlOwnProps<MapLibreAttributionControl>;
 
 /**
  * The sources' attributions (`AttributionControl`). `<Map>` adds one by
  * default; pass `attributionControl={false}` to the map when using this.
  */
-export function AttributionControl(
-	props: AttributionControlProps,
-): JSX.Element {
+export function AttributionControl(props: AttributionControlProps): JSX.Element {
 	builtIn<AttributionControlOptions, MapLibreAttributionControl>(
 		props,
 		(options) => new MapLibreAttributionControl(options),
@@ -267,9 +249,7 @@ export function LogoControl(props: LogoControlProps): JSX.Element {
 	return null;
 }
 
-export type TerrainControlProps = AllowUndefined<
-	Omit<TerrainSpecification, "source">
-> &
+export type TerrainControlProps = AllowUndefined<Omit<TerrainSpecification, "source">> &
 	ControlOwnProps<MapLibreTerrainControl> & {
 		/** A `raster-dem` source id. Defaults to the enclosing `<Source>`. */
 		source?: string | undefined;
@@ -287,10 +267,7 @@ export function TerrainControl(props: TerrainControlProps): JSX.Element {
 				const id = source();
 				if (id === undefined) return undefined;
 				return {
-					...specOf<TerrainSpecification>(
-						props,
-						(key) => key === "position" || key === "ref",
-					),
+					...specOf<TerrainSpecification>(props, (key) => key === "position" || key === "ref"),
 					source: id,
 				};
 			},
@@ -303,9 +280,6 @@ export type GlobeControlProps = ControlOwnProps<MapLibreGlobeControl>;
 
 /** A button that toggles the globe projection (`GlobeControl`). */
 export function GlobeControl(props: GlobeControlProps): JSX.Element {
-	builtIn<Record<never, never>, MapLibreGlobeControl>(
-		props,
-		() => new MapLibreGlobeControl(),
-	);
+	builtIn<Record<never, never>, MapLibreGlobeControl>(props, () => new MapLibreGlobeControl());
 	return null;
 }

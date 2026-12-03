@@ -9,11 +9,7 @@ import { createSignal, untrack } from "solid-js";
 import { useMapContext } from "./context.js";
 import { createContent } from "./internal/content.js";
 import { equal } from "./internal/equal.js";
-import {
-	bindEvents,
-	type CoversEvents,
-	type EventProps,
-} from "./internal/events.js";
+import { bindEvents, type CoversEvents, type EventProps } from "./internal/events.js";
 import { MarkerContext } from "./internal/marker-context.js";
 import { reconcile } from "./internal/reconcile.js";
 import { applyRef } from "./internal/ref.js";
@@ -27,10 +23,7 @@ export const MARKER_EVENTS = {
 	onClick: "click",
 } as const satisfies Record<string, keyof MarkerEventType>;
 MARKER_EVENTS satisfies CoversEvents<typeof MARKER_EVENTS, MarkerEventType>;
-export type MarkerEventProps = EventProps<
-	typeof MARKER_EVENTS,
-	MarkerEventType
->;
+export type MarkerEventProps = EventProps<typeof MARKER_EVENTS, MarkerEventType>;
 
 /**
  * How `<Marker>` applies each of MapLibre's `MarkerOptions` after the marker
@@ -90,12 +83,9 @@ const INIT_KEYS = Object.entries(MARKER_OPTION_KINDS)
  */
 export function Marker(props: MarkerProps): JSX.Element {
 	const ctx = useMapContext();
-	const [marker, setMarker] = createSignal<MapLibreMarker | undefined>(
-		undefined,
-		{
-			equals: false,
-		},
-	);
+	const [marker, setMarker] = createSignal<MapLibreMarker | undefined>(undefined, {
+		equals: false,
+	});
 	const content = createContent(() => (
 		<MarkerContext value={marker}>{props.children}</MarkerContext>
 	));
@@ -107,15 +97,12 @@ export function Marker(props: MarkerProps): JSX.Element {
 				const value = props[key as keyof MarkerOptions];
 				if (value !== undefined) spec[key] = value;
 			}
-			spec["element"] =
-				props.element ?? (content.hasContent() ? content.element : undefined);
+			spec["element"] = props.element ?? (content.hasContent() ? content.element : undefined);
 			spec["lngLat"] = props.lngLat;
 			return spec as MarkerSpec;
 		},
 		create(map, { lngLat, element, ...options }) {
-			const marker = new MapLibreMarker(
-				element ? { ...options, element } : options,
-			);
+			const marker = new MapLibreMarker(element ? { ...options, element } : options);
 			return marker.setLngLat(lngLat).addTo(map);
 		},
 		update(_map, marker, prev, next) {
@@ -129,15 +116,13 @@ export function Marker(props: MarkerProps): JSX.Element {
 			if (changed("rotation")) marker.setRotation(next.rotation ?? 0);
 			if (changed("rotationAlignment"))
 				marker.setRotationAlignment(next.rotationAlignment ?? "auto");
-			if (changed("pitchAlignment"))
-				marker.setPitchAlignment(next.pitchAlignment ?? "auto");
+			if (changed("pitchAlignment")) marker.setPitchAlignment(next.pitchAlignment ?? "auto");
 			if (changed("opacity") || changed("opacityWhenCovered")) {
 				marker.setOpacity(next.opacity, next.opacityWhenCovered);
 			}
 			if (changed("subpixelPositioning"))
 				marker.setSubpixelPositioning(next.subpixelPositioning ?? false);
-			if (changed("className"))
-				swapClasses(marker, prev.className, next.className);
+			if (changed("className")) swapClasses(marker, prev.className, next.className);
 			return true;
 		},
 		destroy(_map, marker, { element, className }) {
@@ -175,8 +160,7 @@ export function swapClasses(
 	prev: string | undefined,
 	next: string | undefined,
 ): void {
-	const tokens = (value: string | undefined) =>
-		new Set(value?.split(/\s+/).filter(Boolean));
+	const tokens = (value: string | undefined) => new Set(value?.split(/\s+/).filter(Boolean));
 	const before = tokens(prev);
 	const after = tokens(next);
 	for (const name of before) if (!after.has(name)) target.removeClassName(name);

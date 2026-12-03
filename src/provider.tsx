@@ -44,16 +44,11 @@ export function MapProvider(props: { children?: JSX.Element }): JSX.Element {
 			);
 		},
 	};
-	return (
-		<MapRegistryContext value={registry}>{props.children}</MapRegistryContext>
-	);
+	return <MapRegistryContext value={registry}>{props.children}</MapRegistryContext>;
 }
 
 /** Registers a `<Map>`'s context with the enclosing `<MapProvider>`, if any. */
-export function registerMap(
-	id: string | undefined,
-	ctx: MapContextValue,
-): void {
+export function registerMap(id: string | undefined, ctx: MapContextValue): void {
 	const registry = useContext(MapRegistryContext);
 	if (registry && id !== undefined) registry.register(id, ctx);
 }
@@ -65,12 +60,9 @@ export function registerMap(
  * has loaded, so components can be written against a map that hasn't mounted
  * yet, or that is replaced, and `<Loading>` covers the wait.
  */
-export function useMapById(
-	id: string | Accessor<string>,
-): Accessor<MapLibreMap> {
+export function useMapById(id: string | Accessor<string>): Accessor<MapLibreMap> {
 	const registry = useContext(MapRegistryContext);
-	if (!registry)
-		throw new Error("useMapById must be used inside <MapProvider>");
+	if (!registry) throw new Error("useMapById must be used inside <MapProvider>");
 	const key = typeof id === "function" ? id : () => id;
 	return createMemo(() => {
 		const ctx = registry.maps().get(key());
