@@ -133,8 +133,8 @@ const DEFAULT_VERTICAL_FIELD_OF_VIEW = (0.6435011087932844 * 180) / Math.PI;
 
 /**
  * Map state that isn't a `MapOptions` option: camera padding, the field of view, the missing-image
- * resolver, and the debug switches MapLibre exposes as properties (`map.showTileBoundaries =
- * true`).
+ * resolver, and the debug switches MapLibre exposes as properties
+ * (`map.showTileBoundaries = true`).
  */
 export interface MapPropertyProps {
 	/** Camera padding (`setPadding`). */

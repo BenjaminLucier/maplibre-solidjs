@@ -87,9 +87,9 @@ export type TerrainProps = AllowUndefined<Omit<TerrainSpecification, "source">> 
 };
 
 /**
- * 3D terrain (`map.setTerrain`) from a `raster-dem` source, which it waits for: `<Source
- * type="raster-dem" url={...}><Terrain exaggeration={1.5} /></Source>`. Unmounting turns terrain
- * off again, or back to the style's own.
+ * 3D terrain (`map.setTerrain`) from a `raster-dem` source, which it waits for:
+ * `<Source type="raster-dem" url={...}><Terrain exaggeration={1.5} /></Source>`. Unmounting turns
+ * terrain off again, or back to the style's own.
  */
 export function Terrain(props: TerrainProps): JSX.Element {
 	const ctx = useMapContext();
