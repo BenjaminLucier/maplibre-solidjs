@@ -1,5 +1,5 @@
 import { render } from "@solidjs/web";
-import { Layout } from "./components/Layout";
+import { Layout } from "./components/layout";
 import { Router } from "./router";
 import "./app.css";
 import "./maplibre";
@@ -7,7 +7,4 @@ import "./maplibre";
 const root = document.getElementById("app");
 if (!root) throw new Error("#app is missing");
 
-render(
-	() => <Router>{(props) => <Layout>{props.children}</Layout>}</Router>,
-	root,
-);
+render(() => <Router>{(props) => <Layout>{props.children}</Layout>}</Router>, root);

@@ -16,10 +16,9 @@ import type { AllowUndefined } from "./internal/types.js";
 import { useEnclosingSource } from "./source.js";
 
 /**
- * Sets a root property of the style while mounted (`setSky`, `setLight`,
- * ...), applies changes through the same setter, and puts the style's own
- * value back on unmount. A new style replaces the property, so it is set
- * again after every `style.load`, and the value restored on unmount is the
+ * Sets a root property of the style while mounted (`setSky`, `setLight`, ...), applies changes
+ * through the same setter, and puts the style's own value back on unmount. A new style replaces the
+ * property, so it is set again after every `style.load`, and the value restored on unmount is the
  * new style's.
  */
 function styleProperty<Value>(
@@ -54,8 +53,8 @@ function copy<T>(value: T): T {
 export type SkyProps = AllowUndefined<SkySpecification>;
 
 /**
- * The style's sky and fog (`map.setSky`), with the properties of MapLibre's
- * `SkySpecification` as props: `<Sky sky-color="#199EF3" horizon-fog-blend={0.5} />`.
+ * The style's sky and fog (`map.setSky`), with the properties of MapLibre's `SkySpecification` as
+ * props: `<Sky sky-color="#199EF3" horizon-fog-blend={0.5} />`.
  */
 export function Sky(props: SkyProps): JSX.Element {
 	const ctx = useMapContext();
@@ -82,17 +81,15 @@ export function Light(props: LightProps): JSX.Element {
 	return null;
 }
 
-export type TerrainProps = AllowUndefined<
-	Omit<TerrainSpecification, "source">
-> & {
+export type TerrainProps = AllowUndefined<Omit<TerrainSpecification, "source">> & {
 	/** A `raster-dem` source id. Defaults to the enclosing `<Source>`. */
 	source?: string | undefined;
 };
 
 /**
- * 3D terrain (`map.setTerrain`) from a `raster-dem` source, which it waits
- * for: `<Source type="raster-dem" url={...}><Terrain exaggeration={1.5} /></Source>`.
- * Unmounting turns terrain off again, or back to the style's own.
+ * 3D terrain (`map.setTerrain`) from a `raster-dem` source, which it waits for:
+ * `<Source type="raster-dem" url={...}><Terrain exaggeration={1.5} /></Source>`. Unmounting turns
+ * terrain off again, or back to the style's own.
  */
 export function Terrain(props: TerrainProps): JSX.Element {
 	const ctx = useMapContext();
@@ -171,8 +168,7 @@ export interface SpriteProps {
 }
 
 /**
- * An additional sprite (`map.addSprite`), removed on unmount. A changed `id`
- * or `url` replaces it.
+ * An additional sprite (`map.addSprite`), removed on unmount. A changed `id` or `url` replaces it.
  */
 export function Sprite(props: SpriteProps): JSX.Element {
 	const ctx = useMapContext();
@@ -183,8 +179,7 @@ export function Sprite(props: SpriteProps): JSX.Element {
 			return id;
 		},
 		destroy(map, id) {
-			if (map.getSprite().some((sprite) => sprite.id === id))
-				map.removeSprite(id);
+			if (map.getSprite().some((sprite) => sprite.id === id)) map.removeSprite(id);
 		},
 		style: (map, id) => map.getSprite().some((sprite) => sprite.id === id),
 	});

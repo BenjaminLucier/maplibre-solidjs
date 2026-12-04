@@ -5,17 +5,12 @@ import { BASEMAPS } from "../theme";
 
 type Basemap = keyof typeof BASEMAPS;
 
-export default function StyleSwitch() {
+export function StyleSwitch() {
 	const [basemap, setBasemap] = createSignal<Basemap>("liberty");
 
 	return (
 		// A new style prop goes through setStyle, diffed against the current one.
-		<Map
-			style={BASEMAPS[basemap()]}
-			center={[10, 45]}
-			zoom={3}
-			class="h-full w-full"
-		>
+		<Map style={BASEMAPS[basemap()]} center={[10, 45]} zoom={3} class="h-full w-full">
 			{/* Sources and layers from components are carried over to each new style. */}
 			<Source type="geojson" data={cities}>
 				<Layer

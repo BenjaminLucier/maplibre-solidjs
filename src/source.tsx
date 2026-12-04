@@ -27,11 +27,7 @@ import {
 } from "solid-js";
 import { useMapContext } from "./context.js";
 import { equal, without } from "./internal/equal.js";
-import {
-	bindEvents,
-	type CoversEvents,
-	type EventProps,
-} from "./internal/events.js";
+import { bindEvents, type CoversEvents, type EventProps } from "./internal/events.js";
 import { generateId, specOf } from "./internal/props.js";
 import { attempt, reconcile } from "./internal/reconcile.js";
 import { applyRef } from "./internal/ref.js";
@@ -45,10 +41,7 @@ export const SOURCE_EVENTS = {
 	onError: "error",
 } as const satisfies Record<string, keyof SourceEventType>;
 SOURCE_EVENTS satisfies CoversEvents<typeof SOURCE_EVENTS, SourceEventType>;
-export type SourceEventProps = EventProps<
-	typeof SOURCE_EVENTS,
-	SourceEventType
->;
+export type SourceEventProps = EventProps<typeof SOURCE_EVENTS, SourceEventType>;
 
 /** The specification and the instance MapLibre creates for each source type. */
 interface SourceTypes {
@@ -76,8 +69,7 @@ interface SourceOwnProps<Instance> {
 	children?: JSX.Element;
 	/**
 	 * How many zoom levels of tiles may show at once when the map is pitched
-	 * (`map.setSourceTileLodParams(..., id)`). MapLibre's default is 9.314
-	 * and 3.
+	 * (`map.setSourceTileLodParams(..., id)`). MapLibre's default is 9.314 and 3.
 	 */
 	tileLodParams?: TileLodParams | undefined;
 }
@@ -94,8 +86,8 @@ const DEFAULT_TILE_LOD: TileLodParams = {
 };
 
 /**
- * `<Source>` props: a MapLibre source specification of any type, discriminated
- * by `type`, plus `id`, `ref`, `children` and the source events.
+ * `<Source>` props: a MapLibre source specification of any type, discriminated by `type`, plus
+ * `id`, `ref`, `children` and the source events.
  */
 export type SourceProps = {
 	[Type in keyof SourceTypes]: AllowUndefined<SourceTypes[Type][0]> &
@@ -104,8 +96,8 @@ export type SourceProps = {
 }[keyof SourceTypes];
 
 /**
- * The properties of each source type that MapLibre can change in place.
- * Changing any other property re-creates the source (and re-adds its layers).
+ * The properties of each source type that MapLibre can change in place. Changing any other property
+ * re-creates the source (and re-adds its layers).
  */
 export const SOURCE_SETTERS = {
 	geojson: ["data", "cluster", "clusterRadius", "clusterMaxZoom"],
@@ -131,11 +123,10 @@ const OWN_PROPS = new Set([
 export interface EnclosingSource {
 	id: Accessor<string>;
 	/**
-	 * `true` once the source's specification has resolved and the map is
-	 * ready: the source is added in that same flush, before any child's
-	 * effect runs, since parent effects run first. Pending until then.
-	 * Children read this instead of polling the map, which would make them
-	 * re-run after the source's effect.
+	 * `true` once the source's specification has resolved and the map is ready: the source is added
+	 * in that same flush, before any child's effect runs, since parent effects run first. Pending
+	 * until then. Children read this instead of polling the map, which would make them re-run after
+	 * the source's effect.
 	 */
 	added: Accessor<boolean>;
 }
@@ -161,27 +152,22 @@ export function useSourceId(): Accessor<string> | undefined {
 /**
  * A MapLibre source: `map.addSource(id, spec)`, removed on unmount.
  *
- * Props are the source specification for its `type`. Changes go through the
- * source's setters where MapLibre has them (see {@link SOURCE_SETTERS}):
- * GeoJSON `data` through `setData`, clustering through `setClusterOptions`,
- * tile `url` and `tiles` through `setUrl` and `setTiles`, and image, video
- * and canvas `coordinates` through `setCoordinates`. Any other change
- * re-creates the source, re-adding the layers that use it.
+ * Props are the source specification for its `type`. Changes go through the source's setters where
+ * MapLibre has them (see {@link SOURCE_SETTERS}): GeoJSON `data` through `setData`, clustering
+ * through `setClusterOptions`, tile `url` and `tiles` through `setUrl` and `setTiles`, and image,
+ * video and canvas `coordinates` through `setCoordinates`. Any other change re-creates the source,
+ * re-adding the layers that use it.
  *
- * Any prop may be an async value, such as GeoJSON from an async
- * `createMemo`: the source is added once it has resolved, and updated in
- * place when it changes.
+ * Any prop may be an async value, such as GeoJSON from an async `createMemo`: the source is added
+ * once it has resolved, and updated in place when it changes.
  */
 export function Source(props: SourceProps): JSX.Element {
 	const ctx = useMapContext();
 	const fallbackId = generateId("source");
 	const id = createMemo(() => props.id ?? fallbackId);
-	const [instance, setInstance] = createSignal<SourceInstance | undefined>(
-		undefined,
-		{
-			equals: false,
-		},
-	);
+	const [instance, setInstance] = createSignal<SourceInstance | undefined>(undefined, {
+		equals: false,
+	});
 
 	const spec = createMemo(() => ({
 		...specOf<SourceSpecification>(props, (key) => OWN_PROPS.has(key)),
@@ -212,29 +198,22 @@ export function Source(props: SourceProps): JSX.Element {
 		style: (map, source) => map.getSource(source.id) === source,
 		instance(source) {
 			setInstance(() => source);
-			if (source)
-				applyRef(untrack(() => props.ref) as JSX.Ref<SourceInstance>, source);
+			if (source) applyRef(untrack(() => props.ref) as JSX.Ref<SourceInstance>, source);
 		},
 	});
 
 	bindEvents(instance, props, SOURCE_EVENTS);
 
-	// Re-applied each time the source is added: a new source starts from
-	// MapLibre's default.
+	// Re-applied each time the source is added: a new source starts from MapLibre's default.
 	let lodApplied = false;
 	createEffect(
 		() => ({ source: instance(), lod: props.tileLodParams }),
 		({ source, lod }) => {
 			if (!source || (!lod && !lodApplied)) return;
 			lodApplied = lod !== undefined;
-			const { maxZoomLevelsOnScreen, tileCountMaxMinRatio } =
-				lod ?? DEFAULT_TILE_LOD;
+			const { maxZoomLevelsOnScreen, tileCountMaxMinRatio } = lod ?? DEFAULT_TILE_LOD;
 			attempt(ctx.map, () =>
-				ctx.map.setSourceTileLodParams(
-					maxZoomLevelsOnScreen,
-					tileCountMaxMinRatio,
-					source.id,
-				),
+				ctx.map.setSourceTileLodParams(maxZoomLevelsOnScreen, tileCountMaxMinRatio, source.id),
 			);
 		},
 	);
@@ -253,29 +232,19 @@ function updateSource(
 		SOURCE_SETTERS[next.type as keyof typeof SOURCE_SETTERS] ?? [];
 	if (!equal(without(prev, settable), without(next, settable))) return false;
 	const changed = (key: string) =>
-		!equal(
-			(prev as Record<string, unknown>)[key],
-			(next as Record<string, unknown>)[key],
-		);
+		!equal((prev as Record<string, unknown>)[key], (next as Record<string, unknown>)[key]);
 
 	switch (next.type) {
 		case "geojson": {
 			const geojson = source as GeoJSONSource;
 			const before = prev as GeoJSONSourceSpecification;
 			if (changed("data")) geojson.setData(next.data);
-			if (
-				changed("cluster") ||
-				changed("clusterRadius") ||
-				changed("clusterMaxZoom")
-			) {
+			if (changed("cluster") || changed("clusterRadius") || changed("clusterMaxZoom")) {
 				const options: Parameters<GeoJSONSource["setClusterOptions"]>[0] = {};
 				if (next.cluster !== undefined) options.cluster = next.cluster;
-				if (next.clusterRadius !== undefined)
-					options.clusterRadius = next.clusterRadius;
-				if (next.clusterMaxZoom !== undefined)
-					options.clusterMaxZoom = next.clusterMaxZoom;
-				if (before.cluster && next.cluster === undefined)
-					options.cluster = false;
+				if (next.clusterRadius !== undefined) options.clusterRadius = next.clusterRadius;
+				if (next.clusterMaxZoom !== undefined) options.clusterMaxZoom = next.clusterMaxZoom;
+				if (before.cluster && next.cluster === undefined) options.cluster = false;
 				geojson.setClusterOptions(options);
 			}
 			return true;
@@ -306,8 +275,7 @@ function updateSource(
 		}
 		case "video":
 		case "canvas":
-			if (changed("coordinates"))
-				(source as ImageSource).setCoordinates(next.coordinates);
+			if (changed("coordinates")) (source as ImageSource).setCoordinates(next.coordinates);
 			return true;
 	}
 }

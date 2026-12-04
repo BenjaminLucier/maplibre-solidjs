@@ -20,9 +20,8 @@ const MapRegistryContext = createContext<MapRegistry | null>(null, {
 });
 
 /**
- * Makes every `<Map id>` inside it reachable by id with `useMapById`, from
- * anywhere inside the provider: a toolbar beside the map, or a second map
- * that follows the first.
+ * Makes every `<Map id>` inside it reachable by id with `useMapById`, from anywhere inside the
+ * provider: a toolbar beside the map, or a second map that follows the first.
  */
 export function MapProvider(props: { children?: JSX.Element }): JSX.Element {
 	const [maps, setMaps] = createSignal<ReadonlyMap<string, MapContextValue>>(
@@ -44,16 +43,11 @@ export function MapProvider(props: { children?: JSX.Element }): JSX.Element {
 			);
 		},
 	};
-	return (
-		<MapRegistryContext value={registry}>{props.children}</MapRegistryContext>
-	);
+	return <MapRegistryContext value={registry}>{props.children}</MapRegistryContext>;
 }
 
 /** Registers a `<Map>`'s context with the enclosing `<MapProvider>`, if any. */
-export function registerMap(
-	id: string | undefined,
-	ctx: MapContextValue,
-): void {
+export function registerMap(id: string | undefined, ctx: MapContextValue): void {
 	const registry = useContext(MapRegistryContext);
 	if (registry && id !== undefined) registry.register(id, ctx);
 }
@@ -61,16 +55,13 @@ export function registerMap(
 /**
  * The map rendered as `<Map id={id}>` inside the enclosing `<MapProvider>`.
  *
- * Like `useMap`, the accessor is pending until that map exists and its style
- * has loaded, so components can be written against a map that hasn't mounted
- * yet, or that is replaced, and `<Loading>` covers the wait.
+ * Like `useMap`, the accessor is pending until that map exists and its style has loaded, so
+ * components can be written against a map that hasn't mounted yet, or that is replaced, and
+ * `<Loading>` covers the wait.
  */
-export function useMapById(
-	id: string | Accessor<string>,
-): Accessor<MapLibreMap> {
+export function useMapById(id: string | Accessor<string>): Accessor<MapLibreMap> {
 	const registry = useContext(MapRegistryContext);
-	if (!registry)
-		throw new Error("useMapById must be used inside <MapProvider>");
+	if (!registry) throw new Error("useMapById must be used inside <MapProvider>");
 	const key = typeof id === "function" ? id : () => id;
 	return createMemo(() => {
 		const ctx = registry.maps().get(key());

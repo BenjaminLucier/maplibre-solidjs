@@ -12,7 +12,7 @@ import { basemap } from "../theme";
 
 const DEM = "https://demotiles.maplibre.org/terrain-tiles/tiles.json";
 
-export default function TerrainExample() {
+export function TerrainExample() {
 	const [exaggeration, setExaggeration] = createSignal(1.5);
 
 	return (
@@ -38,10 +38,7 @@ export default function TerrainExample() {
 			</Source>
 			{/* MapLibre recommends a separate source for hillshading. */}
 			<Source type="raster-dem" url={DEM} tileSize={256}>
-				<Layer
-					type="hillshade"
-					paint={{ "hillshade-shadow-color": "#473B24" }}
-				/>
+				<Layer type="hillshade" paint={{ "hillshade-shadow-color": "#473B24" }} />
 			</Source>
 			<NavigationControl position="top-right" visualizePitch />
 
@@ -53,9 +50,7 @@ export default function TerrainExample() {
 					max="4"
 					step="0.1"
 					value={exaggeration()}
-					onInput={(event) =>
-						setExaggeration(event.currentTarget.valueAsNumber)
-					}
+					onInput={(event) => setExaggeration(event.currentTarget.valueAsNumber)}
 				/>
 			</label>
 		</Map>

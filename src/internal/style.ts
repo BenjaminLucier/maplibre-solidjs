@@ -3,9 +3,9 @@ import type { MapContextValue } from "../context.js";
 import type { EnclosingSource } from "../source.js";
 
 /**
- * Whether the source a component depends on is on the map, re-checked
- * whenever the style changes. `undefined` (no source needed) counts as there.
- * For the enclosing `<Source>`, its `added` accessor answers instead.
+ * Whether the source a component depends on is on the map, re-checked whenever the style changes.
+ * `undefined` (no source needed) counts as there. For the enclosing `<Source>`, its `added`
+ * accessor answers instead.
  */
 export function createSourceExists(
 	ctx: MapContextValue,
@@ -22,8 +22,8 @@ export function createSourceExists(
 }
 
 /**
- * `beforeId` once that layer is on the map, `undefined` until then, so a
- * layer can name one declared after it and moves there once it exists.
+ * `beforeId` once that layer is on the map, `undefined` until then, so a layer can name one
+ * declared after it and moves there once it exists.
  */
 export function createBeforeId(
 	ctx: MapContextValue,
@@ -32,17 +32,14 @@ export function createBeforeId(
 	return createMemo(() => {
 		const before = beforeId();
 		if (before === undefined) return undefined;
-		return watchStyle(ctx, ctx.map.getLayer(before) !== undefined)
-			? before
-			: undefined;
+		return watchStyle(ctx, ctx.map.getLayer(before) !== undefined) ? before : undefined;
 	});
 }
 
 /**
- * Subscribes the calling memo to the style changes that could flip `found`:
- * while something is missing, every change including other components'
- * additions (`styleVersion`); once found, only MapLibre's own style events
- * (`styleData`), which are what could take it away. Subscribing to the
+ * Subscribes the calling memo to the style changes that could flip `found`: while something is
+ * missing, every change including other components' additions (`styleVersion`); once found, only
+ * MapLibre's own style events (`styleData`), which are what could take it away. Subscribing to the
  * narrower signal once found keeps components from re-running each other.
  */
 function watchStyle(ctx: MapContextValue, found: boolean): boolean {

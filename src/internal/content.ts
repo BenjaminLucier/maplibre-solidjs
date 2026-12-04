@@ -2,10 +2,9 @@ import { insert, type JSX } from "@solidjs/web";
 import { type Accessor, children, createMemo } from "solid-js";
 
 /**
- * Renders JSX children into a detached `<div>` that MapLibre can take as a
- * marker element or popup content, and says whether there is anything to
- * show. Components that render nothing (a `<Popup>` inside a `<Marker>`)
- * don't count, so `<Marker><Popup /></Marker>` keeps the default marker.
+ * Renders JSX children into a detached `<div>` that MapLibre can take as a marker element or popup
+ * content, and says whether there is anything to show. Components that render nothing (a `<Popup>`
+ * inside a `<Marker>`) don't count, so `<Marker><Popup /></Marker>` keeps the default marker.
  */
 export function createContent(content: () => JSX.Element): {
 	element: HTMLDivElement;
@@ -19,8 +18,7 @@ export function createContent(content: () => JSX.Element): {
 			.toArray()
 			.some(
 				(node) =>
-					node instanceof Node ||
-					(node != null && node !== "" && typeof node !== "boolean"),
+					node instanceof Node || (node != null && node !== "" && typeof node !== "boolean"),
 			),
 	);
 	return { element, hasContent };

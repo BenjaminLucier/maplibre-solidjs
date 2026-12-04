@@ -2,21 +2,19 @@ import { ArrowLeft } from "@lucide/solid";
 import { useParams } from "@solidjs/router";
 import { dynamic, Loading } from "@solidjs/web";
 import { createMemo, Show } from "solid-js";
-import { Demo } from "../components/Demo";
+import { Demo } from "../components/demo";
 import { EXAMPLES, exampleComponent, exampleSource } from "../examples";
 import { paths } from "../router";
 import { usePageTitle } from "../title";
-import NotFound from "./NotFound";
+import { NotFound } from "./not-found";
 
 export function exampleHref(id: string): string {
 	return `${paths.examples}/${id}`;
 }
 
-export default function Example() {
+export function Example() {
 	const params = useParams<{ id: string }>();
-	const info = createMemo(() =>
-		EXAMPLES.find((example) => example.id === params.id),
-	);
+	const info = createMemo(() => EXAMPLES.find((example) => example.id === params.id));
 	const Component = dynamic(() => exampleComponent(params.id));
 	usePageTitle(() => info()?.title ?? "Not found");
 
@@ -33,9 +31,7 @@ export default function Example() {
 					<h1 class="mt-3 text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
 						{example().title}
 					</h1>
-					<p class="mt-2 mb-6 text-slate-600 dark:text-slate-400">
-						{example().description}
-					</p>
+					<p class="mt-2 mb-6 text-slate-600 dark:text-slate-400">{example().description}</p>
 					<Demo source={exampleSource(example().id)}>
 						<Loading
 							fallback={
@@ -49,8 +45,8 @@ export default function Example() {
 					</Demo>
 					<Show when={exampleSource(example().id).includes("basemap()")}>
 						<p class="mt-4 text-sm text-slate-500 dark:text-slate-400">
-							<code>basemap()</code> is this site's light or dark OpenFreeMap
-							style; any style URL or object works.
+							<code>basemap()</code> is this site's light or dark OpenFreeMap style; any style URL
+							or object works.
 						</p>
 					</Show>
 				</div>

@@ -9,11 +9,7 @@ import { createSignal, untrack } from "solid-js";
 import { useMapContext } from "./context.js";
 import { createContent } from "./internal/content.js";
 import { equal } from "./internal/equal.js";
-import {
-	bindEvents,
-	type CoversEvents,
-	type EventProps,
-} from "./internal/events.js";
+import { bindEvents, type CoversEvents, type EventProps } from "./internal/events.js";
 import { MarkerContext } from "./internal/marker-context.js";
 import { reconcile } from "./internal/reconcile.js";
 import { applyRef } from "./internal/ref.js";
@@ -27,16 +23,12 @@ export const MARKER_EVENTS = {
 	onClick: "click",
 } as const satisfies Record<string, keyof MarkerEventType>;
 MARKER_EVENTS satisfies CoversEvents<typeof MARKER_EVENTS, MarkerEventType>;
-export type MarkerEventProps = EventProps<
-	typeof MARKER_EVENTS,
-	MarkerEventType
->;
+export type MarkerEventProps = EventProps<typeof MARKER_EVENTS, MarkerEventType>;
 
 /**
- * How `<Marker>` applies each of MapLibre's `MarkerOptions` after the marker
- * exists: through a setter, or (`init`) by re-creating the marker, since
- * MapLibre can only set them at construction. Exhaustive over
- * `MarkerOptions`, so new options fail type checking until classified.
+ * How `<Marker>` applies each of MapLibre's `MarkerOptions` after the marker exists: through a
+ * setter, or (`init`) by re-creating the marker, since MapLibre can only set them at construction.
+ * Exhaustive over `MarkerOptions`, so new options fail type checking until classified.
  */
 export const MARKER_OPTION_KINDS = {
 	element: "init",
@@ -60,9 +52,8 @@ export type MarkerProps = AllowUndefined<MarkerOptions> &
 		/** Where the marker is. */
 		lngLat: LngLatLike;
 		/**
-		 * The marker's content: rendered into the marker element, replacing
-		 * MapLibre's default pin. A `<Popup>` here opens when the marker is
-		 * clicked.
+		 * The marker's content: rendered into the marker element, replacing MapLibre's default pin. A
+		 * `<Popup>` here opens when the marker is clicked.
 		 */
 		children?: JSX.Element;
 		/** Receives the `maplibregl.Marker` each time it is created. */
@@ -79,23 +70,19 @@ const INIT_KEYS = Object.entries(MARKER_OPTION_KINDS)
 	.map(([key]) => key);
 
 /**
- * A MapLibre marker, removed on unmount. Every `MarkerOptions` option is a
- * prop; changes go through the marker's setters (`setLngLat`, `setOffset`,
- * `setDraggable`, `setRotation`, `setOpacity`, ...), and the options MapLibre
- * only takes at construction (`element`, `anchor`, `color`, `scale`,
+ * A MapLibre marker, removed on unmount. Every `MarkerOptions` option is a prop; changes go through
+ * the marker's setters (`setLngLat`, `setOffset`, `setDraggable`, `setRotation`, `setOpacity`,
+ * ...), and the options MapLibre only takes at construction (`element`, `anchor`, `color`, `scale`,
  * `clickTolerance`) re-create it.
  *
- * Children become the marker's element, as Solid content that stays
- * reactive. Without children (or `element`) it is MapLibre's default pin.
+ * Children become the marker's element, as Solid content that stays reactive. Without children (or
+ * `element`) it is MapLibre's default pin.
  */
 export function Marker(props: MarkerProps): JSX.Element {
 	const ctx = useMapContext();
-	const [marker, setMarker] = createSignal<MapLibreMarker | undefined>(
-		undefined,
-		{
-			equals: false,
-		},
-	);
+	const [marker, setMarker] = createSignal<MapLibreMarker | undefined>(undefined, {
+		equals: false,
+	});
 	const content = createContent(() => (
 		<MarkerContext value={marker}>{props.children}</MarkerContext>
 	));
@@ -107,15 +94,12 @@ export function Marker(props: MarkerProps): JSX.Element {
 				const value = props[key as keyof MarkerOptions];
 				if (value !== undefined) spec[key] = value;
 			}
-			spec.element =
-				props.element ?? (content.hasContent() ? content.element : undefined);
-			spec.lngLat = props.lngLat;
+			spec["element"] = props.element ?? (content.hasContent() ? content.element : undefined);
+			spec["lngLat"] = props.lngLat;
 			return spec as MarkerSpec;
 		},
 		create(map, { lngLat, element, ...options }) {
-			const marker = new MapLibreMarker(
-				element ? { ...options, element } : options,
-			);
+			const marker = new MapLibreMarker(element ? { ...options, element } : options);
 			return marker.setLngLat(lngLat).addTo(map);
 		},
 		update(_map, marker, prev, next) {
@@ -129,23 +113,20 @@ export function Marker(props: MarkerProps): JSX.Element {
 			if (changed("rotation")) marker.setRotation(next.rotation ?? 0);
 			if (changed("rotationAlignment"))
 				marker.setRotationAlignment(next.rotationAlignment ?? "auto");
-			if (changed("pitchAlignment"))
-				marker.setPitchAlignment(next.pitchAlignment ?? "auto");
+			if (changed("pitchAlignment")) marker.setPitchAlignment(next.pitchAlignment ?? "auto");
 			if (changed("opacity") || changed("opacityWhenCovered")) {
 				marker.setOpacity(next.opacity, next.opacityWhenCovered);
 			}
 			if (changed("subpixelPositioning"))
 				marker.setSubpixelPositioning(next.subpixelPositioning ?? false);
-			if (changed("className"))
-				swapClasses(marker, prev.className, next.className);
+			if (changed("className")) swapClasses(marker, prev.className, next.className);
 			return true;
 		},
 		destroy(_map, marker, { element, className }) {
 			marker.remove();
-			// MapLibre adds className to the element and never takes it off. The
-			// children's element outlives the marker, so a marker re-created
-			// around it would keep the old classes. An `element` prop is the
-			// caller's, and its classes are theirs to manage.
+			// MapLibre adds className to the element and never takes it off. The children's element
+			// outlives the marker, so a marker re-created around it would keep the old classes. An
+			// `element` prop is the caller's, and its classes are theirs to manage.
 			if (element !== content.element) return;
 			for (const name of className?.split(/\s+/).filter(Boolean) ?? []) {
 				element.classList.remove(name);
@@ -175,8 +156,7 @@ export function swapClasses(
 	prev: string | undefined,
 	next: string | undefined,
 ): void {
-	const tokens = (value: string | undefined) =>
-		new Set(value?.split(/\s+/).filter(Boolean));
+	const tokens = (value: string | undefined) => new Set(value?.split(/\s+/).filter(Boolean));
 	const before = tokens(prev);
 	const after = tokens(next);
 	for (const name of before) if (!after.has(name)) target.removeClassName(name);

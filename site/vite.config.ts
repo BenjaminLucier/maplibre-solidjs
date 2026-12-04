@@ -6,8 +6,8 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, type Plugin } from "vite";
 
 /**
- * GitHub Pages serves 404.html for unknown paths. Making it a copy of
- * index.html lets the router handle deep links like /examples/markers.
+ * GitHub Pages serves 404.html for unknown paths. Making it a copy of index.html lets the router
+ * handle deep links like /examples/markers.
  */
 function spaFallback(): Plugin {
 	return {
@@ -27,9 +27,7 @@ export default defineConfig({
 	resolve: {
 		// The site always shows the library as it is in this checkout.
 		alias: {
-			"maplibre-solidjs": fileURLToPath(
-				new URL("../src/index.ts", import.meta.url),
-			),
+			"maplibre-solidjs": fileURLToPath(new URL("../src/index.ts", import.meta.url)),
 		},
 	},
 	// MapLibre itself is about 1.1 MB minified, in its own chunk.

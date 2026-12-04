@@ -3,19 +3,12 @@ import { Map, Marker, Popup } from "maplibre-solidjs";
 import { createSignal } from "solid-js";
 import { basemap } from "../theme";
 
-export default function Markers() {
-	const [position, setPosition] = createSignal<[number, number]>([
-		2.3376, 48.8606,
-	]);
+export function Markers() {
+	const [position, setPosition] = createSignal<[number, number]>([2.3376, 48.8606]);
 	const [likes, setLikes] = createSignal(0);
 
 	return (
-		<Map
-			style={basemap()}
-			center={[2.32, 48.858]}
-			zoom={12.5}
-			class="h-full w-full"
-		>
+		<Map style={basemap()} center={[2.32, 48.858]} zoom={12.5} class="h-full w-full">
 			{/* MapLibre's default marker, draggable, with a popup attached. */}
 			<Marker
 				lngLat={position()}
@@ -37,12 +30,8 @@ export default function Markers() {
 							<Landmark size={18} />
 						</span>
 						<span class="text-xs leading-tight">
-							<span class="block font-semibold text-slate-900 dark:text-white">
-								Eiffel Tower
-							</span>
-							<span class="text-slate-500 dark:text-slate-400">
-								A JSX marker
-							</span>
+							<span class="block font-semibold text-slate-900 dark:text-white">Eiffel Tower</span>
+							<span class="text-slate-500 dark:text-slate-400">A JSX marker</span>
 						</span>
 						<button
 							type="button"

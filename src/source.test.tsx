@@ -1,19 +1,9 @@
 import type { FeatureCollection } from "geojson";
-import {
-	type GeoJSONSource,
-	Map as MapLibreMap,
-	type VectorTileSource,
-} from "maplibre-gl";
+import { type GeoJSONSource, Map as MapLibreMap, type VectorTileSource } from "maplibre-gl";
 import { createMemo, createSignal, Show } from "solid-js";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { Source, useSourceId } from "./source.js";
-import {
-	EMPTY_STYLE,
-	type Rendered,
-	renderMap,
-	styleLoaded,
-	tick,
-} from "./test/render.js";
+import { EMPTY_STYLE, type Rendered, renderMap, styleLoaded, tick } from "./test/render.js";
 
 let rendered: Rendered | undefined;
 afterEach(() => {
@@ -67,9 +57,7 @@ describe("Source", () => {
 
 	test("updates GeoJSON data in place", async () => {
 		const [data, setData] = createSignal(point(0, 0));
-		rendered = renderMap(() => (
-			<Source id="points" type="geojson" data={data()} />
-		));
+		rendered = renderMap(() => <Source id="points" type="geojson" data={data()} />);
 		const { map } = rendered;
 		await styleLoaded(map);
 		const source = map.getSource<GeoJSONSource>("points");
@@ -84,13 +72,7 @@ describe("Source", () => {
 	test("updates clustering in place", async () => {
 		const [radius, setRadius] = createSignal(50);
 		rendered = renderMap(() => (
-			<Source
-				id="points"
-				type="geojson"
-				data={point(0, 0)}
-				cluster
-				clusterRadius={radius()}
-			/>
+			<Source id="points" type="geojson" data={point(0, 0)} cluster clusterRadius={radius()} />
 		));
 		const { map } = rendered;
 		await styleLoaded(map);
@@ -103,12 +85,8 @@ describe("Source", () => {
 	});
 
 	test("updates tiles in place", async () => {
-		const [tiles, setTiles] = createSignal([
-			"https://example.invalid/a/{z}/{x}/{y}.pbf",
-		]);
-		rendered = renderMap(() => (
-			<Source id="tiles" type="vector" tiles={tiles()} />
-		));
+		const [tiles, setTiles] = createSignal(["https://example.invalid/a/{z}/{x}/{y}.pbf"]);
+		rendered = renderMap(() => <Source id="tiles" type="vector" tiles={tiles()} />);
 		const { map } = rendered;
 		await styleLoaded(map);
 		const source = map.getSource<VectorTileSource>("tiles") as VectorTileSource;
@@ -116,9 +94,7 @@ describe("Source", () => {
 		setTiles(["https://example.invalid/b/{z}/{x}/{y}.pbf"]);
 		await tick();
 		expect(map.getSource("tiles")).toBe(source);
-		expect(spy).toHaveBeenCalledWith([
-			"https://example.invalid/b/{z}/{x}/{y}.pbf",
-		]);
+		expect(spy).toHaveBeenCalledWith(["https://example.invalid/b/{z}/{x}/{y}.pbf"]);
 	});
 
 	test("re-creates the source when a property without a setter changes", async () => {
@@ -139,9 +115,7 @@ describe("Source", () => {
 
 	test("re-creates the source when its id changes", async () => {
 		const [id, setId] = createSignal("a");
-		rendered = renderMap(() => (
-			<Source id={id()} type="geojson" data={point(0, 0)} />
-		));
+		rendered = renderMap(() => <Source id={id()} type="geojson" data={point(0, 0)} />);
 		const { map } = rendered;
 		await styleLoaded(map);
 		setId("b");
@@ -153,8 +127,7 @@ describe("Source", () => {
 	test("applies tileLodParams, and MapLibre's default once removed", async () => {
 		const spy = vi.spyOn(MapLibreMap.prototype, "setSourceTileLodParams");
 		const [lod, setLod] = createSignal<
-			| { maxZoomLevelsOnScreen: number; tileCountMaxMinRatio: number }
-			| undefined
+			{ maxZoomLevelsOnScreen: number; tileCountMaxMinRatio: number } | undefined
 		>({ maxZoomLevelsOnScreen: 4, tileCountMaxMinRatio: 2 });
 		try {
 			rendered = renderMap(() => (
@@ -179,9 +152,7 @@ describe("Source", () => {
 	test("waits for async data", async () => {
 		let resolve!: (data: FeatureCollection) => void;
 		rendered = renderMap(() => {
-			const data = createMemo(
-				() => new Promise<FeatureCollection>((r) => (resolve = r)),
-			);
+			const data = createMemo(() => new Promise<FeatureCollection>((r) => (resolve = r)));
 			return <Source id="points" type="geojson" data={data()} />;
 		});
 		const { map } = rendered;
@@ -195,13 +166,7 @@ describe("Source", () => {
 		const ref = vi.fn();
 		const onData = vi.fn();
 		rendered = renderMap(() => (
-			<Source
-				id="points"
-				type="geojson"
-				data={point(0, 0)}
-				ref={ref}
-				onData={onData}
-			/>
+			<Source id="points" type="geojson" data={point(0, 0)} ref={ref} onData={onData} />
 		));
 		const { map } = rendered;
 		await styleLoaded(map);
@@ -211,14 +176,11 @@ describe("Source", () => {
 
 	test("survives a style change", async () => {
 		const [style, setStyle] = createSignal(EMPTY_STYLE);
-		rendered = renderMap(
-			() => <Source id="points" type="geojson" data={point(0, 0)} />,
-			{
-				get style() {
-					return style();
-				},
+		rendered = renderMap(() => <Source id="points" type="geojson" data={point(0, 0)} />, {
+			get style() {
+				return style();
 			},
-		);
+		});
 		const { map } = rendered;
 		await styleLoaded(map);
 		const before = map.getSource("points");
@@ -233,9 +195,7 @@ describe("Source", () => {
 	});
 
 	test("comes back after a full style reload", async () => {
-		rendered = renderMap(() => (
-			<Source id="points" type="geojson" data={point(0, 0)} />
-		));
+		rendered = renderMap(() => <Source id="points" type="geojson" data={point(0, 0)} />);
 		const { map } = rendered;
 		await styleLoaded(map);
 		map.setStyle({ version: 8, sources: {}, layers: [] }, { diff: false });

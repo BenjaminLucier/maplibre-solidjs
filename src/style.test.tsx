@@ -1,22 +1,8 @@
 import { createSignal, Show } from "solid-js";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { Source } from "./source.js";
-import {
-	FontFaces,
-	Glyphs,
-	Light,
-	Projection,
-	Sky,
-	Sprite,
-	Terrain,
-} from "./style.js";
-import {
-	EMPTY_STYLE,
-	type Rendered,
-	renderMap,
-	styleLoaded,
-	tick,
-} from "./test/render.js";
+import { FontFaces, Glyphs, Light, Projection, Sky, Sprite, Terrain } from "./style.js";
+import { EMPTY_STYLE, type Rendered, renderMap, styleLoaded, tick } from "./test/render.js";
 
 let rendered: Rendered | undefined;
 afterEach(() => {
@@ -79,11 +65,7 @@ describe("Terrain", () => {
 	test("waits for its source, then turns terrain on and off", async () => {
 		const [shown, setShown] = createSignal(true);
 		rendered = renderMap(() => (
-			<Source
-				id="dem"
-				type="raster-dem"
-				tiles={["https://example.invalid/{z}/{x}/{y}.png"]}
-			>
+			<Source id="dem" type="raster-dem" tiles={["https://example.invalid/{z}/{x}/{y}.png"]}>
 				<Show when={shown()}>
 					<Terrain exaggeration={2} />
 				</Show>
@@ -92,9 +74,7 @@ describe("Terrain", () => {
 		const { map } = rendered;
 		map.on("error", () => {}); // tiles from an unreachable host
 		await styleLoaded(map);
-		await vi.waitFor(() =>
-			expect(map.getTerrain()).toEqual({ source: "dem", exaggeration: 2 }),
-		);
+		await vi.waitFor(() => expect(map.getTerrain()).toEqual({ source: "dem", exaggeration: 2 }));
 		setShown(false);
 		await tick();
 		expect(map.getTerrain()).toBeNull();
@@ -123,16 +103,12 @@ describe("Glyphs and FontFaces", () => {
 		rendered = renderMap(() => (
 			<>
 				<Glyphs url="https://example.invalid/{fontstack}/{range}.pbf" />
-				<FontFaces
-					fontFaces={{ Inter: "https://example.invalid/inter.woff2" }}
-				/>
+				<FontFaces fontFaces={{ Inter: "https://example.invalid/inter.woff2" }} />
 			</>
 		));
 		const { map } = rendered;
 		await styleLoaded(map);
-		expect(map.getGlyphs()).toBe(
-			"https://example.invalid/{fontstack}/{range}.pbf",
-		);
+		expect(map.getGlyphs()).toBe("https://example.invalid/{fontstack}/{range}.pbf");
 		expect(map.getFontFaces()).toEqual({
 			Inter: "https://example.invalid/inter.woff2",
 		});
@@ -150,9 +126,7 @@ describe("Sprite", () => {
 		const { map } = rendered;
 		map.on("error", () => {}); // the sprite's host is unreachable
 		await styleLoaded(map);
-		expect(map.getSprite()).toEqual([
-			{ id: "icons", url: "https://example.invalid/icons" },
-		]);
+		expect(map.getSprite()).toEqual([{ id: "icons", url: "https://example.invalid/icons" }]);
 		setShown(false);
 		await tick();
 		expect(map.getSprite()).toEqual([]);

@@ -3,30 +3,22 @@ import { Layer, Map, Popup, Source } from "maplibre-solidjs";
 import { createSignal, Show } from "solid-js";
 import { basemap } from "../theme";
 
-const EARTHQUAKES =
-	"https://maplibre.org/maplibre-gl-js/docs/assets/earthquakes.geojson";
+const EARTHQUAKES = "https://maplibre.org/maplibre-gl-js/docs/assets/earthquakes.geojson";
 
 interface Quake {
 	lngLat: [number, number];
 	magnitude: number;
 }
 
-export default function Clusters() {
+export function Clusters() {
 	let source: GeoJSONSource | undefined;
 	const [selected, setSelected] = createSignal<Quake>();
-	const pointer =
-		(cursor: string) =>
-		(event: { target: { getCanvas(): HTMLCanvasElement } }) => {
-			event.target.getCanvas().style.cursor = cursor;
-		};
+	const pointer = (cursor: string) => (event: { target: { getCanvas(): HTMLCanvasElement } }) => {
+		event.target.getCanvas().style.cursor = cursor;
+	};
 
 	return (
-		<Map
-			style={basemap()}
-			center={[-103.6, 40.7]}
-			zoom={2.5}
-			class="h-full w-full"
-		>
+		<Map style={basemap()} center={[-103.6, 40.7]} zoom={2.5} class="h-full w-full">
 			<Source
 				type="geojson"
 				data={EARTHQUAKES}
@@ -48,15 +40,7 @@ export default function Clusters() {
 							750,
 							"#f28cb1",
 						],
-						"circle-radius": [
-							"step",
-							["get", "point_count"],
-							18,
-							100,
-							26,
-							750,
-							36,
-						],
+						"circle-radius": ["step", ["get", "point_count"], 18, 100, 26, 750, 36],
 					}}
 					onMouseEnter={pointer("pointer")}
 					onMouseLeave={pointer("")}
@@ -65,9 +49,7 @@ export default function Clusters() {
 						const cluster = event.features?.[0];
 						if (!source || cluster?.geometry.type !== "Point") return;
 						const center = cluster.geometry.coordinates as [number, number];
-						const zoom = await source.getClusterExpansionZoom(
-							cluster.properties.cluster_id,
-						);
+						const zoom = await source.getClusterExpansionZoom(cluster.properties["cluster_id"]);
 						event.target.easeTo({ center, zoom });
 					}}
 				/>
@@ -96,7 +78,7 @@ export default function Clusters() {
 						if (quake?.geometry.type !== "Point") return;
 						setSelected({
 							lngLat: quake.geometry.coordinates as [number, number],
-							magnitude: quake.properties.mag,
+							magnitude: quake.properties["mag"],
 						});
 					}}
 				/>

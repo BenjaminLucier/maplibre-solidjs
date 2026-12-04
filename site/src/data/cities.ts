@@ -28,10 +28,7 @@ const CITIES: [name: string, lng: number, lat: number, population: number][] = [
 ];
 
 /** Large cities, with metro population in millions. */
-export const cities: FeatureCollection<
-	Point,
-	{ name: string; population: number }
-> = {
+export const cities: FeatureCollection<Point, { name: string; population: number }> = {
 	type: "FeatureCollection",
 	features: CITIES.map(([name, lng, lat, population]) => ({
 		type: "Feature",

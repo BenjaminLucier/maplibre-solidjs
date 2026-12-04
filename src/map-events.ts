@@ -2,8 +2,8 @@ import type { MapEventType } from "maplibre-gl";
 import type { CoversEvents, EventProps } from "./internal/events.js";
 
 /**
- * `<Map>` event props, one per event in MapLibre's `MapEventType`. The check
- * below fails type checking when MapLibre adds an event without a prop here.
+ * `<Map>` event props, one per event in MapLibre's `MapEventType`. The check below fails type
+ * checking when MapLibre adds an event without a prop here.
  */
 export const MAP_EVENTS = {
 	onError: "error",

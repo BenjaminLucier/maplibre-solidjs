@@ -9,11 +9,7 @@ import { createSignal, untrack } from "solid-js";
 import { useMapContext } from "./context.js";
 import { createContent } from "./internal/content.js";
 import { equal } from "./internal/equal.js";
-import {
-	bindEvents,
-	type CoversEvents,
-	type EventProps,
-} from "./internal/events.js";
+import { bindEvents, type CoversEvents, type EventProps } from "./internal/events.js";
 import { useMarker } from "./internal/marker-context.js";
 import { reconcile } from "./internal/reconcile.js";
 import { applyRef } from "./internal/ref.js";
@@ -29,9 +25,9 @@ POPUP_EVENTS satisfies CoversEvents<typeof POPUP_EVENTS, PopupEventType>;
 export type PopupEventProps = EventProps<typeof POPUP_EVENTS, PopupEventType>;
 
 /**
- * How `<Popup>` applies each of MapLibre's `PopupOptions` after the popup
- * exists: through a setter, or (`init`) by re-creating the popup. Exhaustive
- * over `PopupOptions`, so new options fail type checking until classified.
+ * How `<Popup>` applies each of MapLibre's `PopupOptions` after the popup exists: through a setter,
+ * or (`init`) by re-creating the popup. Exhaustive over `PopupOptions`, so new options fail type
+ * checking until classified.
  */
 export const POPUP_OPTION_KINDS = {
 	closeButton: "init",
@@ -50,14 +46,12 @@ export const POPUP_OPTION_KINDS = {
 export type PopupProps = AllowUndefined<PopupOptions> &
 	PopupEventProps & {
 		/**
-		 * Where the popup points. Ignored inside a `<Marker>`, which positions
-		 * its popup itself.
+		 * Where the popup points. Ignored inside a `<Marker>`, which positions its popup itself.
 		 */
 		lngLat?: LngLatLike | undefined;
 		/**
-		 * Follow the mouse pointer instead of `lngLat` (`popup.trackPointer()`).
-		 * Switched off, the popup goes back to `lngLat`, or without one is
-		 * hidden until it gets one.
+		 * Follow the mouse pointer instead of `lngLat` (`popup.trackPointer()`). Switched off, the
+		 * popup goes back to `lngLat`, or without one is hidden until it gets one.
 		 */
 		trackPointer?: boolean | undefined;
 		/** Plain-text content (`setText`), when there are no children. */
@@ -74,11 +68,7 @@ type PopupSpec = PopupOptions & {
 	marker: ReturnType<NonNullable<ReturnType<typeof useMarker>>>;
 	lngLat: LngLatLike | undefined;
 	trackPointer: boolean;
-	content:
-		| { dom: HTMLElement }
-		| { html: string }
-		| { text: string }
-		| undefined;
+	content: { dom: HTMLElement } | { html: string } | { text: string } | undefined;
 };
 
 const INIT_KEYS = [
@@ -89,16 +79,15 @@ const INIT_KEYS = [
 ];
 
 /**
- * A MapLibre popup, removed on unmount. Every `PopupOptions` option is a
- * prop; changes go through the popup's setters (`setLngLat`, `setOffset`,
- * `setMaxWidth`, `setPadding`, ...), and the rest re-create it.
+ * A MapLibre popup, removed on unmount. Every `PopupOptions` option is a prop; changes go through
+ * the popup's setters (`setLngLat`, `setOffset`, `setMaxWidth`, `setPadding`, ...), and the rest
+ * re-create it.
  *
- * On its own, the popup opens at `lngLat` when mounted. Closing it from the
- * map (close button, `closeOnClick`) fires `onClose`; unmount it there to
- * keep your state in step. Re-creating it (an option without a setter
- * changed) fires neither `onClose` nor `onOpen`, the same as mounting and
- * unmounting it. Inside a `<Marker>`, it is the marker's popup
- * (`marker.setPopup`) and opens when the marker is clicked.
+ * On its own, the popup opens at `lngLat` when mounted. Closing it from the map (close button,
+ * `closeOnClick`) fires `onClose`; unmount it there to keep your state in step. Re-creating it (an
+ * option without a setter changed) fires neither `onClose` nor `onOpen`, the same as mounting and
+ * unmounting it. Inside a `<Marker>`, it is the marker's popup (`marker.setPopup`) and opens when
+ * the marker is clicked.
  */
 export function Popup(props: PopupProps): JSX.Element {
 	const ctx = useMapContext();
@@ -155,15 +144,10 @@ export function Popup(props: PopupProps): JSX.Element {
 			if (INIT_KEYS.some((key) => !equal(p[key], n[key]))) return false;
 			const changed = (key: string) => !equal(p[key], n[key]);
 			if (!next.marker) {
-				// Losing its position (trackPointer off or lngLat removed, with
-				// neither left) has no setter: MapLibre only stops tracking by
-				// moving to a lngLat. Re-create it, unplaced, as it would be
-				// constructed without either.
-				if (
-					!next.trackPointer &&
-					!next.lngLat &&
-					(changed("trackPointer") || changed("lngLat"))
-				)
+				// Losing its position (trackPointer off or lngLat removed, with neither left) has no
+				// setter: MapLibre only stops tracking by moving to a lngLat. Re-create it, unplaced, as it
+				// would be constructed without either.
+				if (!next.trackPointer && !next.lngLat && (changed("trackPointer") || changed("lngLat")))
 					return false;
 				if (next.trackPointer && changed("trackPointer")) popup.trackPointer();
 				else if (
@@ -179,8 +163,7 @@ export function Popup(props: PopupProps): JSX.Element {
 			if (changed("padding")) popup.setPadding(next.padding);
 			if (changed("subpixelPositioning"))
 				popup.setSubpixelPositioning(next.subpixelPositioning ?? false);
-			if (changed("className"))
-				swapClasses(popup, prev.className, next.className);
+			if (changed("className")) swapClasses(popup, prev.className, next.className);
 			if (changed("content")) setContent(popup, next.content);
 			return true;
 		},

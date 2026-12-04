@@ -5,33 +5,27 @@ import { equal } from "./equal.js";
 
 export interface ReconcileOptions<Spec, Instance> {
 	/**
-	 * Reads every input the resource depends on. It runs in a tracking scope,
-	 * so a pending async input holds the resource back until it resolves.
-	 * `undefined` means "nothing to put on the map".
+	 * Reads every input the resource depends on. It runs in a tracking scope, so a pending async
+	 * input holds the resource back until it resolves. `undefined` means "nothing to put on the map".
 	 */
 	spec: () => Spec | undefined;
 	/** Puts the resource on the map. */
 	create: (map: MapLibreMap, spec: Spec) => Instance;
 	/**
-	 * Applies a change in place through MapLibre's setters. Returns `false`
-	 * when a changed value has no setter and the resource has to be created
-	 * again. Without it, any change re-creates the resource.
+	 * Applies a change in place through MapLibre's setters. Returns `false` when a changed value has
+	 * no setter and the resource has to be created again. Without it, any change re-creates the
+	 * resource.
 	 */
-	update?: (
-		map: MapLibreMap,
-		instance: Instance,
-		prev: Spec,
-		next: Spec,
-	) => boolean;
+	update?: (map: MapLibreMap, instance: Instance, prev: Spec, next: Spec) => boolean;
 	/** Takes the resource off the map. */
 	destroy: (map: MapLibreMap, instance: Instance, spec: Spec) => void;
 	/**
 	 * How a style change affects the resource:
-	 * - a function: the resource lives in the style (sources, layers,
-	 *   images). After any style change the function says whether it is still
-	 *   there, and it is created again if a new style dropped it.
-	 * - `"style"`: it is a style property (sky, light, terrain...) that a new
-	 *   style replaces, so it is applied again after every `style.load`.
+	 * - a function: the resource lives in the style (sources, layers, images). After any style change
+	 *   the function says whether it is still there, and it is created again if a new style dropped
+	 *   it.
+	 * - `"style"`: it is a style property (sky, light, terrain...) that a new style replaces, so it
+	 *   is applied again after every `style.load`.
 	 * - omitted: style changes don't touch it (markers, popups, controls).
 	 */
 	style?: ((map: MapLibreMap, instance: Instance) => boolean) | "style";
@@ -40,23 +34,20 @@ export interface ReconcileOptions<Spec, Instance> {
 }
 
 /**
- * The lifecycle every component in this library shares: keep an imperative
- * MapLibre resource in line with reactive inputs. Changes go through
- * MapLibre's setters where it has them, the resource is rebuilt where it
- * doesn't, it is re-added when a style change drops it, and it is removed
- * when the owner is disposed.
+ * The lifecycle every component in this library shares: keep an imperative MapLibre resource in
+ * line with reactive inputs. Changes go through MapLibre's setters where it has them, the resource
+ * is rebuilt where it doesn't, it is re-added when a style change drops it, and it is removed when
+ * the owner is disposed.
  *
- * MapLibre calls that throw are reported as the map's `error` event, the way
- * MapLibre reports its own errors, instead of halting the reactive system.
+ * MapLibre calls that throw are reported as the map's `error` event, the way MapLibre reports its
+ * own errors, instead of halting the reactive system.
  */
 export function reconcile<Spec, Instance>(
 	ctx: MapContextValue,
 	options: ReconcileOptions<Spec, Instance>,
 ): void {
 	const { map } = ctx;
-	let current:
-		| { instance: Instance; spec: Spec; generation: number }
-		| undefined;
+	let current: { instance: Instance; spec: Spec; generation: number } | undefined;
 
 	// Changes when a style change has taken the resource away.
 	const { style } = options;
@@ -86,14 +77,12 @@ export function reconcile<Spec, Instance>(
 
 	createEffect(
 		() => {
-			// Pending until the style has loaded, so nothing is added before
-			// MapLibre accepts it.
+			// Pending until the style has loaded, so nothing is added before MapLibre accepts it.
 			ctx.ready();
 			return { spec: options.spec(), generation: generation() };
 		},
 		{
-			// A rejected async input (a failed fetch) is reported like any
-			// other MapLibre error.
+			// A rejected async input (a failed fetch) is reported like any other MapLibre error.
 			error(error) {
 				map.fire("error", { error });
 			},
@@ -134,10 +123,9 @@ export function reconcile<Spec, Instance>(
 const releasing = new Set<unknown>();
 
 /**
- * Whether `target` is being taken off the map by `reconcile`. Events it
- * fires meanwhile (a popup's `close` from `popup.remove()`) come from the
- * component's own lifecycle, not from the user or the map, so event props
- * don't receive them, the same as events fired while it is created.
+ * Whether `target` is being taken off the map by `reconcile`. Events it fires meanwhile (a popup's
+ * `close` from `popup.remove()`) come from the component's own lifecycle, not from the user or the
+ * map, so event props don't receive them, the same as events fired while it is created.
  */
 export function isReleasing(target: unknown): boolean {
 	return releasing.has(target);

@@ -7,13 +7,7 @@ import {
 	type StyleSpecification,
 	type StyleSwapOptions,
 } from "maplibre-gl";
-import {
-	createEffect,
-	createMemo,
-	createSignal,
-	onCleanup,
-	untrack,
-} from "solid-js";
+import { createEffect, createMemo, createSignal, onCleanup, untrack } from "solid-js";
 import { MapContext, type MapContextValue } from "./context.js";
 import { changedKeys, equal } from "./internal/equal.js";
 import { bindEvents } from "./internal/events.js";
@@ -35,9 +29,8 @@ export type MapProps = AllowUndefined<Omit<MapOptions, "container">> &
 	MapPropertyProps &
 	MapEventProps & {
 		/**
-		 * An existing element (or its id) to render the map into. Without it,
-		 * `<Map>` renders its own `<div>`, styled with `class`, `id` and
-		 * `containerStyle`.
+		 * An existing element (or its id) to render the map into. Without it, `<Map>` renders its own
+		 * `<div>`, styled with `class`, `id` and `containerStyle`.
 		 */
 		container?: HTMLElement | string;
 		/**
@@ -49,55 +42,48 @@ export type MapProps = AllowUndefined<Omit<MapOptions, "container">> &
 		id?: string;
 		class?: string;
 		/**
-		 * CSS for the map's `<div>`. (`style` is MapLibre's map style.) The
-		 * element needs a size for the map to show.
+		 * CSS for the map's `<div>`. (`style` is MapLibre's map style.) The element needs a size for
+		 * the map to show.
 		 */
 		containerStyle?: JSX.CSSProperties | string;
 		/** Receives the `maplibregl.Map` as soon as it is constructed. */
 		ref?: JSX.Ref<MapLibreMap>;
 		/**
-		 * Sources, layers, markers and the rest. They are rendered inside the
-		 * map's container, and wait for the style to load before adding
-		 * anything to it.
+		 * Sources, layers, markers and the rest. They are rendered inside the map's container, and wait
+		 * for the style to load before adding anything to it.
 		 */
 		children?: JSX.Element;
 	};
 
 /**
- * A MapLibre map. Takes every `MapOptions` option as a prop, and every map
- * event as an `on*` prop (`onLoad`, `onMoveEnd`, ...).
+ * A MapLibre map. Takes every `MapOptions` option as a prop, and every map event as an `on*` prop
+ * (`onLoad`, `onMoveEnd`, ...).
  *
- * The map is constructed when the component is created. After that, changed
- * props are applied the way MapLibre allows: through setters
- * (`setMaxBounds`, `setPixelRatio`, ...), by enabling or disabling
- * interaction handlers, with `jumpTo` for camera props, `fitBounds` for
- * `bounds`, and `setStyle` for `style`. Options MapLibre can't change after
- * construction keep their first value. See `MAP_OPTION_KINDS` for which is
- * which.
+ * The map is constructed when the component is created. After that, changed props are applied the
+ * way MapLibre allows: through setters (`setMaxBounds`, `setPixelRatio`, ...), by enabling or
+ * disabling interaction handlers, with `jumpTo` for camera props, `fitBounds` for `bounds`, and
+ * `setStyle` for `style`. Options MapLibre can't change after construction keep their first value.
+ * See `MAP_OPTION_KINDS` for which is which.
  *
- * Camera props are applied only when they change, and only if the map isn't
- * already there, so a prop fed from `onMove` doesn't fight user interaction.
+ * Camera props are applied only when they change, and only if the map isn't already there, so a
+ * prop fed from `onMove` doesn't fight user interaction.
  *
- * A new `style` is applied with MapLibre's diffing, and the sources and
- * layers declared by components are carried over into it.
+ * A new `style` is applied with MapLibre's diffing, and the sources and layers declared by
+ * components are carried over into it.
  */
 export function Map(props: MapProps): JSX.Element {
 	if (isServer) {
-		return (
-			<div id={props.id} class={props.class} style={props.containerStyle} />
-		);
+		return <div id={props.id} class={props.class} style={props.containerStyle} />;
 	}
 
 	const external = untrack(() => props.container);
 	const element =
 		external === undefined
-			? ((
-					<div id={props.id} class={props.class} style={props.containerStyle} />
-				) as HTMLDivElement)
+			? ((<div id={props.id} class={props.class} style={props.containerStyle} />) as HTMLDivElement)
 			: undefined;
-	// Solid clones JSX from a <template>, so until it is inserted the element
-	// belongs to the template's inert document. MapLibre listens for the rest
-	// of a drag on its container's document, which must be this one.
+	// Solid clones JSX from a <template>, so until it is inserted the element belongs to the
+	// template's inert document. MapLibre listens for the rest of a drag on its container's document,
+	// which must be this one.
 	if (element) document.adoptNode(element);
 	const container = element ?? (external as HTMLElement | string);
 
@@ -111,11 +97,7 @@ export function Map(props: MapProps): JSX.Element {
 		...applied,
 		container,
 		transformStyle: (prev, next) =>
-			carryOver(
-				owned,
-				prev,
-				untrack(() => props.transformStyle)?.(prev, next) ?? next,
-			),
+			carryOver(owned, prev, untrack(() => props.transformStyle)?.(prev, next) ?? next),
 	});
 
 	const [styleLoaded, setStyleLoaded] = createSignal(false);
@@ -140,9 +122,7 @@ export function Map(props: MapProps): JSX.Element {
 
 	const ctx: MapContextValue = {
 		map,
-		ready: createMemo(() =>
-			styleLoaded() ? map : new Promise<MapLibreMap>(() => {}),
-		),
+		ready: createMemo(() => (styleLoaded() ? map : new Promise<MapLibreMap>(() => {}))),
 		styleVersion,
 		styleRevision,
 		styleData,
@@ -164,8 +144,8 @@ export function Map(props: MapProps): JSX.Element {
 
 	const content = () => <MapContext value={ctx}>{props.children}</MapContext>;
 	if (!element) return content();
-	// Insert before a marker: without one, Solid owns all of the element's
-	// children and clears MapLibre's canvas and controls when they change.
+	// Insert before a marker: without one, Solid owns all of the element's children and clears
+	// MapLibre's canvas and controls when they change.
 	const marker = element.appendChild(document.createTextNode(""));
 	insert(element, content, marker);
 	return element;
@@ -179,8 +159,8 @@ function applyOptions(
 	applied: Record<string, unknown>,
 	owned: MapContextValue["owned"],
 ): void {
-	// Each effect compares with the value last applied, so only props that
-	// actually changed reach MapLibre.
+	// Each effect compares with the value last applied, so only props that actually changed reach
+	// MapLibre.
 	const changes = (keys: readonly string[], next: Record<string, unknown>) =>
 		keys.filter((key) => {
 			if (equal(applied[key], next[key])) return false;
@@ -190,28 +170,20 @@ function applyOptions(
 	const read = (keys: readonly string[]) => () =>
 		Object.fromEntries(keys.map((key) => [key, props[key as keyof MapProps]]));
 
-	const setterKeys = Object.keys(
-		MAP_OPTION_SETTERS,
-	) as (keyof typeof MAP_OPTION_SETTERS)[];
+	const setterKeys = Object.keys(MAP_OPTION_SETTERS) as (keyof typeof MAP_OPTION_SETTERS)[];
 	createEffect(read(setterKeys), (next) => {
 		for (const key of changes(setterKeys, next)) {
-			const setter = map[
-				MAP_OPTION_SETTERS[key as keyof typeof MAP_OPTION_SETTERS]
-			] as (value: unknown) => void;
-			attempt(map, () =>
-				setter.call(map, next[key] ?? SETTER_DEFAULTS[key]?.() ?? null),
-			);
+			const setter = map[MAP_OPTION_SETTERS[key as keyof typeof MAP_OPTION_SETTERS]] as (
+				value: unknown,
+			) => void;
+			attempt(map, () => setter.call(map, next[key] ?? SETTER_DEFAULTS[key]?.() ?? null));
 		}
 	});
 
-	const handlerKeys = Object.keys(
-		MAP_HANDLER_DEFAULTS,
-	) as (keyof typeof MAP_HANDLER_DEFAULTS)[];
+	const handlerKeys = Object.keys(MAP_HANDLER_DEFAULTS) as (keyof typeof MAP_HANDLER_DEFAULTS)[];
 	createEffect(read(handlerKeys), (next) => {
 		for (const key of changes(handlerKeys, next)) {
-			const value =
-				next[key] ??
-				MAP_HANDLER_DEFAULTS[key as keyof typeof MAP_HANDLER_DEFAULTS];
+			const value = next[key] ?? MAP_HANDLER_DEFAULTS[key as keyof typeof MAP_HANDLER_DEFAULTS];
 			const handler = map[key as keyof typeof MAP_HANDLER_DEFAULTS] as {
 				enable(options?: unknown): void;
 				disable(): void;
@@ -224,9 +196,7 @@ function applyOptions(
 		}
 	});
 
-	const propertyKeys = Object.keys(
-		MAP_PROPERTIES,
-	) as (keyof MapPropertyProps)[];
+	const propertyKeys = Object.keys(MAP_PROPERTIES) as (keyof MapPropertyProps)[];
 	createEffect(read(propertyKeys), (next) => {
 		for (const key of changes(propertyKeys, next)) {
 			const apply = MAP_PROPERTIES[key as keyof MapPropertyProps] as (
@@ -241,19 +211,18 @@ function applyOptions(
 		const camera: Record<string, unknown> = {};
 		for (const key of changes(MAP_CAMERA_OPTIONS, next)) {
 			const value = next[key];
-			if (value !== undefined && !atCamera(map, key, value))
-				camera[key] = value;
+			if (value !== undefined && !atCamera(map, key, value)) camera[key] = value;
 		}
 		if (Object.keys(camera).length > 0) attempt(map, () => map.jumpTo(camera));
 	});
 
 	createEffect(read(["bounds", "fitBoundsOptions"]), (next) => {
-		applied.fitBoundsOptions = next.fitBoundsOptions;
-		if (changes(["bounds"], next).length > 0 && next.bounds !== undefined) {
+		applied["fitBoundsOptions"] = next["fitBoundsOptions"];
+		if (changes(["bounds"], next).length > 0 && next["bounds"] !== undefined) {
 			attempt(map, () =>
 				map.fitBounds(
-					next.bounds as MapOptions["bounds"] & {},
-					next.fitBoundsOptions as MapOptions["fitBoundsOptions"],
+					next["bounds"] as MapOptions["bounds"] & {},
+					next["fitBoundsOptions"] as MapOptions["fitBoundsOptions"],
 				),
 			);
 		}
@@ -265,51 +234,39 @@ function applyOptions(
 			return read(["globalState"])();
 		},
 		(next) => {
-			const prev = applied.globalState as Record<string, unknown> | undefined;
-			const state = next.globalState as Record<string, unknown> | undefined;
-			applied.globalState = state;
+			const prev = applied["globalState"] as Record<string, unknown> | undefined;
+			const state = next["globalState"] as Record<string, unknown> | undefined;
+			applied["globalState"] = state;
 			for (const key of changedKeys(prev, state)) {
-				attempt(map, () =>
-					map.setGlobalStateProperty(key, state?.[key] ?? null),
-				);
+				attempt(map, () => map.setGlobalStateProperty(key, state?.[key] ?? null));
 			}
 		},
 	);
 
 	createEffect(
-		read([
-			"style",
-			"validateStyle",
-			"localIdeographFontFamily",
-			"transformStyle",
-		]),
+		read(["style", "validateStyle", "localIdeographFontFamily", "transformStyle"]),
 		(next) => {
 			if (changes(["style"], next).length === 0) return;
-			const transform = next.transformStyle as MapOptions["transformStyle"];
+			const transform = next["transformStyle"] as MapOptions["transformStyle"];
 			const options: StyleSwapOptions & StyleOptions = {
-				transformStyle: (prev, style) =>
-					carryOver(owned, prev, transform?.(prev, style) ?? style),
+				transformStyle: (prev, style) => carryOver(owned, prev, transform?.(prev, style) ?? style),
 			};
-			if (next.validateStyle !== undefined) {
-				options.validate = next.validateStyle as boolean;
+			if (next["validateStyle"] !== undefined) {
+				options.validate = next["validateStyle"] as boolean;
 			}
-			if (next.localIdeographFontFamily !== undefined) {
-				options.localIdeographFontFamily =
-					next.localIdeographFontFamily as string;
+			if (next["localIdeographFontFamily"] !== undefined) {
+				options.localIdeographFontFamily = next["localIdeographFontFamily"] as string;
 			}
 			attempt(map, () =>
-				map.setStyle(
-					(next.style as StyleSpecification | string | undefined) ?? null,
-					options,
-				),
+				map.setStyle((next["style"] as StyleSpecification | string | undefined) ?? null, options),
 			);
 		},
 	);
 }
 
 /**
- * MapLibre's defaults, for setter props that are removed, where passing
- * `null` to the setter doesn't already restore them.
+ * MapLibre's defaults, for setter props that are removed, where passing `null` to the setter
+ * doesn't already restore them.
  */
 const SETTER_DEFAULTS: Record<string, (() => unknown) | undefined> = {
 	zoomSnap: () => 0,
@@ -328,8 +285,7 @@ function atCamera(map: MapLibreMap, key: string, value: unknown): boolean {
 			const center = LngLat.convert(value as LngLat);
 			const current = map.getCenter();
 			return (
-				Math.abs(center.lng - current.lng) < EPSILON &&
-				Math.abs(center.lat - current.lat) < EPSILON
+				Math.abs(center.lng - current.lng) < EPSILON && Math.abs(center.lat - current.lat) < EPSILON
 			);
 		}
 		case "zoom":
@@ -348,10 +304,9 @@ function atCamera(map: MapLibreMap, key: string, value: unknown): boolean {
 }
 
 /**
- * Copies the sources and layers components own from the outgoing style into
- * the incoming one, so `setStyle`'s diff keeps them instead of removing them.
- * Each layer goes before the first layer that followed it before and exists
- * in the new style, which keeps the relative order.
+ * Copies the sources and layers components own from the outgoing style into the incoming one, so
+ * `setStyle`'s diff keeps them instead of removing them. Each layer goes before the first layer
+ * that followed it before and exists in the new style, which keeps the relative order.
  */
 function carryOver(
 	owned: MapContextValue["owned"],
@@ -368,18 +323,9 @@ function carryOver(
 	const present = new Set(layers.map((layer) => layer.id));
 	prev.layers.forEach((layer, index) => {
 		if (!owned.layers.has(layer.id) || present.has(layer.id)) return;
-		if (
-			"source" in layer &&
-			typeof layer.source === "string" &&
-			!(layer.source in sources)
-		)
-			return;
-		const anchor = prev.layers
-			.slice(index + 1)
-			.find((later) => present.has(later.id));
-		const at = anchor
-			? layers.findIndex((l) => l.id === anchor.id)
-			: layers.length;
+		if ("source" in layer && typeof layer.source === "string" && !(layer.source in sources)) return;
+		const anchor = prev.layers.slice(index + 1).find((later) => present.has(later.id));
+		const at = anchor ? layers.findIndex((l) => l.id === anchor.id) : layers.length;
 		layers.splice(at, 0, layer);
 		present.add(layer.id);
 	});

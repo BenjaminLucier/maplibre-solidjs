@@ -7,16 +7,9 @@ import {
 	ShieldCheck,
 	Zap,
 } from "@lucide/solid";
-import {
-	Layer,
-	Map,
-	NavigationControl,
-	Popup,
-	Projection,
-	Source,
-} from "maplibre-solidjs";
+import { Layer, Map, NavigationControl, Popup, Projection, Source } from "maplibre-solidjs";
 import { createSignal, For, Show } from "solid-js";
-import { CodeBlock } from "../components/CodeBlock";
+import { CodeBlock } from "../components/code-block";
 import { cities } from "../data/cities";
 import { paths } from "../router";
 import { basemap } from "../theme";
@@ -85,28 +78,14 @@ function HeroMap() {
 		lngLat: [number, number];
 	}>();
 	return (
-		<Map
-			style={basemap()}
-			center={[40, 25]}
-			zoom={1.2}
-			class="h-full w-full"
-			cooperativeGestures
-		>
+		<Map style={basemap()} center={[40, 25]} zoom={1.2} class="h-full w-full" cooperativeGestures>
 			<Projection type="globe" />
 			<NavigationControl position="top-right" showCompass={false} />
 			<Source type="geojson" data={cities}>
 				<Layer
 					type="circle"
 					paint={{
-						"circle-radius": [
-							"interpolate",
-							["linear"],
-							["get", "population"],
-							5,
-							4,
-							37,
-							14,
-						],
+						"circle-radius": ["interpolate", ["linear"], ["get", "population"], 5, 4, 37, 14],
 						"circle-color": "#2563eb",
 						"circle-opacity": 0.85,
 						"circle-stroke-color": "#ffffff",
@@ -116,7 +95,7 @@ function HeroMap() {
 						const city = event.features?.[0];
 						if (city?.geometry.type !== "Point") return;
 						setSelected({
-							name: city.properties.name,
+							name: city.properties["name"],
 							lngLat: city.geometry.coordinates as [number, number],
 						});
 					}}
@@ -133,7 +112,7 @@ function HeroMap() {
 	);
 }
 
-export default function Home() {
+export function Home() {
 	usePageTitle(() => "");
 	return (
 		<>
@@ -146,8 +125,8 @@ export default function Home() {
 						MapLibre, as Solid components.
 					</h1>
 					<p class="mt-5 text-lg leading-8 text-slate-600 dark:text-slate-400">
-						Maps, sources, layers, markers and controls as reactive, fully typed
-						props, built on Solid 2's async model.
+						Maps, sources, layers, markers and controls as reactive, fully typed props, built on
+						Solid 2's async model.
 					</p>
 					<div class="mt-8 flex flex-wrap gap-3">
 						<a
@@ -175,13 +154,8 @@ export default function Home() {
 					<For each={FEATURES}>
 						{(feature) => (
 							<div>
-								<feature.icon
-									size={22}
-									class="text-blue-600 dark:text-blue-400"
-								/>
-								<h2 class="mt-3 font-semibold text-slate-900 dark:text-white">
-									{feature.title}
-								</h2>
+								<feature.icon size={22} class="text-blue-600 dark:text-blue-400" />
+								<h2 class="mt-3 font-semibold text-slate-900 dark:text-white">{feature.title}</h2>
 								<p class="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-400">
 									{feature.body}
 								</p>
@@ -196,8 +170,7 @@ export default function Home() {
 					Reads like MapLibre
 				</h2>
 				<p class="mt-3 max-w-2xl text-slate-600 dark:text-slate-400">
-					Props are MapLibre's own options and style specification. Signals in,
-					setters out.
+					Props are MapLibre's own options and style specification. Signals in, setters out.
 				</p>
 				<CodeBlock code={SAMPLE} class="mt-6" />
 			</section>

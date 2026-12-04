@@ -4,17 +4,17 @@ import type { Map as MapLibreMap, MapOptions } from "maplibre-gl";
  * How `<Map>` applies each of MapLibre's `MapOptions` after the map exists:
  *
  * - `setter`: through the `Map` method named in {@link MAP_OPTION_SETTERS}.
- * - `handler`: by enabling or disabling the interaction handler of the same
- *   name (`map.scrollZoom.enable(options)` / `.disable()`).
+ * - `handler`: by enabling or disabling the interaction handler of the same name
+ *   (`map.scrollZoom.enable(options)` / `.disable()`).
  * - `camera`: by `jumpTo`, for the values that changed.
  * - `bounds`: by `fitBounds(bounds, fitBoundsOptions)`.
  * - `style`: by `setStyle`, keeping the sources and layers components own.
  * - `globalState`: by `setGlobalStateProperty`, for the keys that changed.
- * - `init`: MapLibre has no way to change it after construction, so changes
- *   are ignored, as they would be with MapLibre itself.
+ * - `init`: MapLibre has no way to change it after construction, so changes are ignored, as they
+ *   would be with MapLibre itself.
  *
- * `satisfies Record<keyof MapOptions, ...>` makes this exhaustive: a MapLibre
- * upgrade that adds an option fails type checking until it is classified.
+ * `satisfies Record<keyof MapOptions, ...>` makes this exhaustive: a MapLibre upgrade that adds an
+ * option fails type checking until it is classified.
  */
 export const MAP_OPTION_KINDS = {
 	hash: "init",
@@ -85,9 +85,7 @@ export const MAP_OPTION_KINDS = {
 >;
 
 type OptionsOfKind<Kind> = {
-	[K in keyof typeof MAP_OPTION_KINDS]: (typeof MAP_OPTION_KINDS)[K] extends Kind
-		? K
-		: never;
+	[K in keyof typeof MAP_OPTION_KINDS]: (typeof MAP_OPTION_KINDS)[K] extends Kind ? K : never;
 }[keyof typeof MAP_OPTION_KINDS];
 
 /** The `Map` method each `setter` option goes through. */
@@ -134,9 +132,9 @@ export const MAP_CAMERA_OPTIONS = [
 const DEFAULT_VERTICAL_FIELD_OF_VIEW = (0.6435011087932844 * 180) / Math.PI;
 
 /**
- * Map state that isn't a `MapOptions` option: camera padding, the field of
- * view, the missing-image resolver, and the debug switches MapLibre exposes
- * as properties (`map.showTileBoundaries = true`).
+ * Map state that isn't a `MapOptions` option: camera padding, the field of view, the missing-image
+ * resolver, and the debug switches MapLibre exposes as properties
+ * (`map.showTileBoundaries = true`).
  */
 export interface MapPropertyProps {
 	/** Camera padding (`setPadding`). */
@@ -162,22 +160,16 @@ export interface MapPropertyProps {
 }
 
 /**
- * How each {@link MapPropertyProps} prop reaches the map, given the new value
- * or `undefined` to go back to MapLibre's default. Exhaustive like
- * {@link MAP_OPTION_KINDS}.
+ * How each {@link MapPropertyProps} prop reaches the map, given the new value or `undefined` to go
+ * back to MapLibre's default. Exhaustive like {@link MAP_OPTION_KINDS}.
  */
 export const MAP_PROPERTIES: {
-	[Key in keyof MapPropertyProps]-?: (
-		map: MapLibreMap,
-		value: MapPropertyProps[Key],
-	) => void;
+	[Key in keyof MapPropertyProps]-?: (map: MapLibreMap, value: MapPropertyProps[Key]) => void;
 } = {
-	padding: (map, value) =>
-		map.setPadding(value ?? { top: 0, bottom: 0, left: 0, right: 0 }),
+	padding: (map, value) => map.setPadding(value ?? { top: 0, bottom: 0, left: 0, right: 0 }),
 	verticalFieldOfView: (map, value) =>
 		map.setVerticalFieldOfView(value ?? DEFAULT_VERTICAL_FIELD_OF_VIEW),
-	missingStyleImageResolver: (map, value) =>
-		map.setMissingStyleImageResolver(value ?? null),
+	missingStyleImageResolver: (map, value) => map.setMissingStyleImageResolver(value ?? null),
 	showTileBoundaries: (map, value) => {
 		map.showTileBoundaries = value ?? false;
 	},

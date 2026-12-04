@@ -1,16 +1,12 @@
 /**
- * Structural equality for style values: arrays and plain objects are compared
- * by content (expressions, paint values, bounds), everything else by identity
- * (DOM elements, class instances, functions, GeoJSON passed by reference).
+ * Structural equality for style values: arrays and plain objects are compared by content
+ * (expressions, paint values, bounds), everything else by identity (DOM elements, class instances,
+ * functions, GeoJSON passed by reference).
  */
 export function equal(a: unknown, b: unknown): boolean {
 	if (Object.is(a, b)) return true;
 	if (Array.isArray(a)) {
-		return (
-			Array.isArray(b) &&
-			a.length === b.length &&
-			a.every((v, i) => equal(v, b[i]))
-		);
+		return Array.isArray(b) && a.length === b.length && a.every((v, i) => equal(v, b[i]));
 	}
 	if (isPlainObject(a) && isPlainObject(b)) {
 		const keys = Object.keys(a);
@@ -33,18 +29,12 @@ export function changedKeys(
 	prev: Readonly<Record<string, unknown>> | undefined,
 	next: Readonly<Record<string, unknown>> | undefined,
 ): string[] {
-	const keys = new Set([
-		...Object.keys(prev ?? {}),
-		...Object.keys(next ?? {}),
-	]);
+	const keys = new Set([...Object.keys(prev ?? {}), ...Object.keys(next ?? {})]);
 	return [...keys].filter((key) => !equal(prev?.[key], next?.[key]));
 }
 
 /** `spec` without `keys`, for comparing the parts that have no setter. */
-export function without<T extends object>(
-	spec: T,
-	keys: readonly string[],
-): Partial<T> {
+export function without<T extends object>(spec: T, keys: readonly string[]): Partial<T> {
 	const out: Record<string, unknown> = {};
 	for (const [key, value] of Object.entries(spec)) {
 		if (!keys.includes(key) && value !== undefined) out[key] = value;

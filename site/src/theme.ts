@@ -31,19 +31,13 @@ export function setThemeChoice(next: ThemeChoice): void {
 		if (next === "system") localStorage.removeItem("theme");
 		else localStorage.setItem("theme", next);
 	} catch {}
-	// From `next`, not isDark(): a signal read right after its write still
-	// returns the old value until Solid flushes.
-	document.documentElement.classList.toggle(
-		"dark",
-		darkFor(next, media.matches),
-	);
+	// From `next`, not isDark(): a signal read right after its write still returns the old value
+	// until Solid flushes.
+	document.documentElement.classList.toggle("dark", darkFor(next, media.matches));
 }
 
 media.addEventListener("change", (event) =>
-	document.documentElement.classList.toggle(
-		"dark",
-		darkFor(stored(), event.matches),
-	),
+	document.documentElement.classList.toggle("dark", darkFor(stored(), event.matches)),
 );
 
 /** OpenFreeMap basemaps: free, no API key. */

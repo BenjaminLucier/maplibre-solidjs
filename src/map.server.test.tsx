@@ -17,9 +17,7 @@ describe("Map on the server", () => {
 				<Marker lngLat={[0, 0]} />
 			</Map>
 		));
-		expect(html).toBe(
-			'<div id="the-map" class="map" style="width:400px;height:300px"></div>',
-		);
+		expect(html).toBe('<div id="the-map" class="map" style="width:400px;height:300px"></div>');
 	});
 
 	test("takes containerStyle as a string", () => {

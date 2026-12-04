@@ -11,8 +11,7 @@ export const EXAMPLES: ExampleInfo[] = [
 	{
 		id: "basic",
 		title: "A map with controls",
-		description:
-			"The built-in navigation, geolocate, fullscreen and scale controls.",
+		description: "The built-in navigation, geolocate, fullscreen and scale controls.",
 	},
 	{
 		id: "markers",
@@ -23,20 +22,17 @@ export const EXAMPLES: ExampleInfo[] = [
 	{
 		id: "reactive-layer",
 		title: "Reactive paint and filters",
-		description:
-			"Signals drive paint properties and filters, updated in place.",
+		description: "Signals drive paint properties and filters, updated in place.",
 	},
 	{
 		id: "clusters",
 		title: "Clustered GeoJSON",
-		description:
-			"Clustering, layer events, zooming into clusters and a popup per point.",
+		description: "Clustering, layer events, zooming into clusters and a popup per point.",
 	},
 	{
 		id: "async-data",
 		title: "Async data",
-		description:
-			"An async memo as GeoJSON data, <Loading>, and createMapState.",
+		description: "An async memo as GeoJSON data, <Loading>, and createMapState.",
 	},
 	{
 		id: "style-switch",
@@ -60,7 +56,8 @@ export const EXAMPLES: ExampleInfo[] = [
 	},
 ];
 
-const modules = import.meta.glob<{ default: Component }>("./*.tsx");
+// Each example module exports one component, under its own name.
+const modules = import.meta.glob<Record<string, Component>>("./*.tsx");
 const sources = import.meta.glob<string>("./*.tsx", {
 	query: "?raw",
 	import: "default",
@@ -75,7 +72,13 @@ export function exampleComponent(id: string): Component | undefined {
 	if (!load) return undefined;
 	let component = components.get(id);
 	if (!component) {
-		component = lazy(load);
+		component = lazy(() =>
+			load().then((module) => {
+				const [only] = Object.values(module);
+				if (!only) throw new Error(`example ${id} exports no component`);
+				return { default: only };
+			}),
+		);
 		components.set(id, component);
 	}
 	return component;

@@ -17,9 +17,8 @@ export type MapImageProps = AllowUndefined<Partial<StyleImageMetadata>> & {
 		| { image: MapImageSource; url?: undefined }
 		| {
 				/**
-				 * Loads the image with `map.loadImage(url)`. The image is added
-				 * once it has loaded, and the load counts as pending async work
-				 * for `<Loading>` and `isPending`.
+				 * Loads the image with `map.loadImage(url)`. The image is added once it has loaded, and the
+				 * load counts as pending async work for `<Loading>` and `isPending`.
 				 */
 				url: string;
 				image?: undefined;
@@ -33,10 +32,9 @@ interface ImageSpec {
 }
 
 /**
- * An image in the style (`map.addImage`), for icons and patterns, removed on
- * unmount. A changed image of the same size is swapped in place
- * (`updateImage`); a different size or changed metadata (`pixelRatio`,
- * `sdf`, ...) re-adds it. A style change that drops it adds it back.
+ * An image in the style (`map.addImage`), for icons and patterns, removed on unmount. A changed
+ * image of the same size is swapped in place (`updateImage`); a different size or changed metadata
+ * (`pixelRatio`, `sdf`, ...) re-adds it. A style change that drops it adds it back.
  */
 export function MapImage(props: MapImageProps): JSX.Element {
 	const ctx = useMapContext();
@@ -60,8 +58,7 @@ export function MapImage(props: MapImageProps): JSX.Element {
 			return id;
 		},
 		update(map, id, prev, next) {
-			if (prev.id !== next.id || !equal(prev.options, next.options))
-				return false;
+			if (prev.id !== next.id || !equal(prev.options, next.options)) return false;
 			if (prev.image === next.image) return true;
 			if (!sameSize(prev.image, next.image)) return false;
 			map.updateImage(id, next.image);

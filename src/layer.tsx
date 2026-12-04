@@ -10,11 +10,7 @@ import type {
 import { createMemo, untrack } from "solid-js";
 import { type MapContextValue, useMapContext } from "./context.js";
 import { changedKeys, equal } from "./internal/equal.js";
-import {
-	bindEvents,
-	type CoversEvents,
-	type EventProps,
-} from "./internal/events.js";
+import { bindEvents, type CoversEvents, type EventProps } from "./internal/events.js";
 import { generateId, specOf } from "./internal/props.js";
 import { reconcile } from "./internal/reconcile.js";
 import { applyRef } from "./internal/ref.js";
@@ -39,10 +35,7 @@ export const LAYER_EVENTS = {
 	onTouchCancel: "touchcancel",
 } as const satisfies Record<string, keyof MapLayerEventType>;
 LAYER_EVENTS satisfies CoversEvents<typeof LAYER_EVENTS, MapLayerEventType>;
-export type LayerEventProps = EventProps<
-	typeof LAYER_EVENTS,
-	MapLayerEventType
->;
+export type LayerEventProps = EventProps<typeof LAYER_EVENTS, MapLayerEventType>;
 
 /** The style layer MapLibre creates for a `<Layer>`. */
 export type StyleLayer = NonNullable<ReturnType<MapLibreMap["getLayer"]>>;
@@ -51,9 +44,9 @@ interface LayerOwnProps {
 	/** The layer id. Generated when omitted. */
 	id?: string | undefined;
 	/**
-	 * The id of an existing layer to insert this one before; on top when
-	 * omitted. Changing it moves the layer (`moveLayer`). If that layer isn't
-	 * on the map yet, this one is moved there once it is.
+	 * The id of an existing layer to insert this one before; on top when omitted. Changing it moves
+	 * the layer (`moveLayer`). If that layer isn't on the map yet, this one is moved there once it
+	 * is.
 	 */
 	beforeId?: string | undefined;
 	/** Receives MapLibre's style layer each time the layer is added. */
@@ -61,16 +54,14 @@ interface LayerOwnProps {
 }
 
 /**
- * `<Layer>` props: a MapLibre layer specification of any type, discriminated
- * by `type`. `source` defaults to the enclosing `<Source>`. `paint` and
- * `layout` properties may be `undefined`, which resets them to their default.
+ * `<Layer>` props: a MapLibre layer specification of any type, discriminated by `type`. `source`
+ * defaults to the enclosing `<Source>`. `paint` and `layout` properties may be `undefined`, which
+ * resets them to their default.
  */
 export type LayerProps = LayerSpecification extends infer Spec
 	? Spec extends LayerSpecification
 		? AllowUndefined<Omit<Spec, "id" | "source" | "paint" | "layout">> &
-				("source" extends keyof Spec
-					? { source?: string | undefined }
-					: unknown) &
+				("source" extends keyof Spec ? { source?: string | undefined } : unknown) &
 				("paint" extends keyof Spec
 					? { paint?: AllowUndefined<NonNullable<Spec["paint"]>> | undefined }
 					: unknown) &
@@ -87,25 +78,19 @@ type LayerSpec = LayerSpecification & {
 	before?: string | undefined;
 };
 
-const OWN_PROPS = new Set([
-	"id",
-	"beforeId",
-	"ref",
-	...Object.keys(LAYER_EVENTS),
-]);
+const OWN_PROPS = new Set(["id", "beforeId", "ref", ...Object.keys(LAYER_EVENTS)]);
 
 /**
  * A MapLibre style layer: `map.addLayer(spec, beforeId)`, removed on unmount.
  *
- * Props are the layer specification for its `type`. Changes are applied in
- * place: `paint` and `layout` per property (`setPaintProperty`,
- * `setLayoutProperty`; a removed property returns to its default), `filter`
- * through `setFilter`, `minzoom` and `maxzoom` through `setLayerZoomRange`,
- * and `beforeId` through `moveLayer`. Changing `id`, `type`, `source`,
- * `source-layer` or `metadata` re-creates the layer.
+ * Props are the layer specification for its `type`. Changes are applied in place: `paint` and
+ * `layout` per property (`setPaintProperty`, `setLayoutProperty`; a removed property returns to its
+ * default), `filter` through `setFilter`, `minzoom` and `maxzoom` through `setLayerZoomRange`, and
+ * `beforeId` through `moveLayer`. Changing `id`, `type`, `source`, `source-layer` or `metadata`
+ * re-creates the layer.
  *
- * The layer waits for its source to exist, so it can be declared before a
- * `<Source>` or reference a source from the map style.
+ * The layer waits for its source to exist, so it can be declared before a `<Source>` or reference a
+ * source from the map style.
  */
 export function Layer(props: LayerProps): JSX.Element {
 	const ctx = useMapContext();
@@ -160,42 +145,27 @@ export function Layer(props: LayerProps): JSX.Element {
 const RECREATE = ["id", "type", "source", "source-layer", "metadata"];
 
 /** Applies a changed specification in place, if it can. */
-function updateLayer(
-	map: MapLibreMap,
-	prev: LayerSpec,
-	next: LayerSpec,
-): boolean {
+function updateLayer(map: MapLibreMap, prev: LayerSpec, next: LayerSpec): boolean {
 	const p = prev as Record<string, unknown>;
 	const n = next as Record<string, unknown>;
 	if (RECREATE.some((key) => !equal(p[key], n[key]))) return false;
 	const { id } = next;
-	const paint = n.paint as Record<string, unknown> | undefined;
-	for (const key of changedKeys(p.paint as typeof paint, paint)) {
-		map.setPaintProperty(
-			id,
-			key as keyof AllPaintProperties,
-			paint?.[key] as never,
-		);
+	const paint = n["paint"] as Record<string, unknown> | undefined;
+	for (const key of changedKeys(p["paint"] as typeof paint, paint)) {
+		map.setPaintProperty(id, key as keyof AllPaintProperties, paint?.[key] as never);
 	}
-	const layout = n.layout as Record<string, unknown> | undefined;
-	for (const key of changedKeys(p.layout as typeof layout, layout)) {
-		map.setLayoutProperty(
-			id,
-			key as keyof AllLayoutProperties,
-			layout?.[key] as never,
-		);
+	const layout = n["layout"] as Record<string, unknown> | undefined;
+	for (const key of changedKeys(p["layout"] as typeof layout, layout)) {
+		map.setLayoutProperty(id, key as keyof AllLayoutProperties, layout?.[key] as never);
 	}
-	if (!equal(p.filter, n.filter)) {
-		map.setFilter(
-			id,
-			(n.filter as Parameters<MapLibreMap["setFilter"]>[1]) ?? null,
-		);
+	if (!equal(p["filter"], n["filter"])) {
+		map.setFilter(id, (n["filter"] as Parameters<MapLibreMap["setFilter"]>[1]) ?? null);
 	}
-	if (!equal(p.minzoom, n.minzoom) || !equal(p.maxzoom, n.maxzoom)) {
+	if (!equal(p["minzoom"], n["minzoom"]) || !equal(p["maxzoom"], n["maxzoom"])) {
 		map.setLayerZoomRange(
 			id,
-			(n.minzoom as number | undefined) ?? 0,
-			(n.maxzoom as number | undefined) ?? 24,
+			(n["minzoom"] as number | undefined) ?? 0,
+			(n["maxzoom"] as number | undefined) ?? 24,
 		);
 	}
 	if (prev.before !== next.before) map.moveLayer(id, next.before);
@@ -209,9 +179,8 @@ function removeLayer(ctx: MapContextValue, map: MapLibreMap, id: string): void {
 
 export interface CustomLayerProps {
 	/**
-	 * A MapLibre custom layer (`CustomLayerInterface`): WebGL rendering of
-	 * your own, such as three.js or deck.gl. A different object re-adds the
-	 * layer.
+	 * A MapLibre custom layer (`CustomLayerInterface`): WebGL rendering of your own, such as three.js
+	 * or deck.gl. A different object re-adds the layer.
 	 */
 	layer: CustomLayerInterface;
 	/** As for `<Layer>`: the layer to insert this one before. */
@@ -219,17 +188,14 @@ export interface CustomLayerProps {
 }
 
 /**
- * A MapLibre custom layer: `map.addLayer(customLayer, beforeId)`, removed on
- * unmount and re-added if a style change drops it.
+ * A MapLibre custom layer: `map.addLayer(customLayer, beforeId)`, removed on unmount and re-added
+ * if a style change drops it.
  */
 export function CustomLayer(props: CustomLayerProps): JSX.Element {
 	const ctx = useMapContext();
 	const before = createBeforeId(ctx, () => props.beforeId);
 
-	reconcile<
-		{ layer: CustomLayerInterface; before: string | undefined },
-		string
-	>(ctx, {
+	reconcile<{ layer: CustomLayerInterface; before: string | undefined }, string>(ctx, {
 		spec: () => ({ layer: props.layer, before: before() }),
 		create(map, { layer, before }) {
 			map.addLayer(layer, before);

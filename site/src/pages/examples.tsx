@@ -2,15 +2,13 @@ import { ArrowRight } from "@lucide/solid";
 import { For } from "solid-js";
 import { EXAMPLES } from "../examples";
 import { usePageTitle } from "../title";
-import { exampleHref } from "./Example";
+import { exampleHref } from "./example";
 
-export default function Examples() {
+export function Examples() {
 	usePageTitle(() => "Examples");
 	return (
 		<div class="mx-auto max-w-6xl px-4 py-10">
-			<h1 class="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-				Examples
-			</h1>
+			<h1 class="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">Examples</h1>
 			<p class="mt-3 text-slate-600 dark:text-slate-400">
 				Each example is live, and its code tab shows the file that runs.
 			</p>
