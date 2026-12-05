@@ -23,7 +23,7 @@ export function Examples() {
 								{example.title}
 								<ArrowRight
 									size={16}
-									class="text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-blue-500"
+									class="text-slate-400 transition motion-safe:group-hover:translate-x-0.5 group-hover:text-blue-500"
 								/>
 							</h2>
 							<p class="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-400">
