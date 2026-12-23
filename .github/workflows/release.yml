@@ -31,7 +31,7 @@ jobs:
       # A personal access token, not GITHUB_TOKEN: pull requests opened with GITHUB_TOKEN start no
       # workflows, so the release PR would never get the CI check the branch ruleset requires.
       - id: release
-        uses: googleapis/release-please-action@21a2b05a5faf3c5fea4996318c611f7d506ce848 # v5.0.1
+        uses: googleapis/release-please-action@551209b7dd10cb61b2fbcdce28aa097d1e689759 # v5.0.3
         with:
           token: ${{ secrets.RELEASE_TOKEN }}
 
