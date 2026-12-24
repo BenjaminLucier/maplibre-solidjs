@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.2](https://github.com/BenjaminLucier/maplibre-solidjs/compare/v0.2.1...v0.2.2) (2026-12-24)
+
+
+### Bug Fixes
+
+* keep a custom layer in place across a style change ([#49](https://github.com/BenjaminLucier/maplibre-solidjs/issues/49)) ([f2f1fe3](https://github.com/BenjaminLucier/maplibre-solidjs/commit/f2f1fe3ba0ac229da40117f84260f33522a74085))
+
 ## [0.2.1](https://github.com/BenjaminLucier/maplibre-solidjs/compare/v0.2.0...v0.2.1) (2026-12-24)
 
 
