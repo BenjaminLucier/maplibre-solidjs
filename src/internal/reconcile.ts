@@ -29,6 +29,11 @@ export interface ReconcileOptions<Spec, Instance> {
 	 * - omitted: style changes don't touch it (markers, popups, controls).
 	 */
 	style?: ((map: MapLibreMap, instance: Instance) => boolean) | "style";
+	/**
+	 * Finds the resource's new instance when a style rebuilt from scratch brought the resource along
+	 * under a new one, so it is kept and updated instead of created twice.
+	 */
+	adopt?: (map: MapLibreMap, spec: Spec) => Instance | undefined;
 	/** Receives the instance after every create, and `undefined` after removal. */
 	instance?: (instance: Instance | undefined) => void;
 }
@@ -89,7 +94,9 @@ export function reconcile<Spec, Instance>(
 			effect: ({ spec, generation }) => {
 				if (current && current.generation !== generation) {
 					// It went away with the old style; there is nothing to remove.
-					current = undefined;
+					const adopted = options.adopt?.(map, current.spec);
+					current = adopted && { instance: adopted, spec: current.spec, generation };
+					if (adopted) options.instance?.(adopted);
 				}
 				if (spec === undefined) {
 					release();

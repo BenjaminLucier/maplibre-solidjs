@@ -196,6 +196,10 @@ export function Source(props: SourceProps): JSX.Element {
 			map.removeSource(id);
 		},
 		style: (map, source) => map.getSource(source.id) === source,
+		adopt(map, { id, type }) {
+			const source = map.getSource<SourceInstance>(id);
+			return source?.type === type ? source : undefined;
+		},
 		instance(source) {
 			setInstance(() => source);
 			if (source) applyRef(untrack(() => props.ref) as JSX.Ref<SourceInstance>, source);
