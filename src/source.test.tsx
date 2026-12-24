@@ -194,12 +194,57 @@ describe("Source", () => {
 		expect(map.getSource("points")).toBe(before);
 	});
 
-	test("comes back after a full style reload", async () => {
-		rendered = renderMap(() => <Source id="points" type="geojson" data={point(0, 0)} />);
+	test.each([
+		[
+			"a full style reload",
+			async (map: MapLibreMap) => {
+				map.setStyle({ version: 8, sources: {}, layers: [] }, { diff: false });
+				await map.once("style.load");
+			},
+		],
+		[
+			"a lost WebGL context",
+			async (map: MapLibreMap) => {
+				const canvas = map.getCanvas();
+				const context = canvas.getContext("webgl2")?.getExtension("WEBGL_lose_context");
+				const lost = map.once("webglcontextlost");
+				context?.loseContext();
+				await lost;
+				const loaded = map.once("style.load");
+				// The browser ignores a restore requested before the lost event has finished.
+				await tick();
+				context?.restoreContext();
+				await loaded;
+			},
+		],
+	])("stays in control of its source after %s", async (_name, rebuild) => {
+		const [data, setData] = createSignal(point(0, 0));
+		const [shown, setShown] = createSignal(true);
+		const ref = vi.fn();
+		const onError = vi.fn();
+		rendered = renderMap(
+			() => (
+				<Show when={shown()}>
+					<Source id="points" type="geojson" data={data()} ref={ref} />
+				</Show>
+			),
+			{ onError },
+		);
 		const { map } = rendered;
 		await styleLoaded(map);
-		map.setStyle({ version: 8, sources: {}, layers: [] }, { diff: false });
-		await map.once("style.load");
-		await vi.waitFor(() => expect(map.getSource("points")).toBeDefined());
+		const before = map.getSource("points");
+		await rebuild(map);
+		await tick();
+		expect(onError).not.toHaveBeenCalled();
+		expect(map.getSource("points")).not.toBe(before);
+		expect(ref).toHaveBeenLastCalledWith(map.getSource("points"));
+		setData(point(5, 5));
+		await tick();
+		expect(map.getSource<GeoJSONSource>("points")?.serialize()).toMatchObject({
+			data: point(5, 5),
+		});
+		setShown(false);
+		await tick();
+		expect(map.getSource("points")).toBeUndefined();
 	});
 });
