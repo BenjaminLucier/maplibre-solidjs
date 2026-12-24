@@ -154,12 +154,35 @@ sanitising. Sanitise untrusted content first, or use `text` or children,
 which are inserted as text and DOM nodes.
 
 Layers, `Terrain` and `TerrainControl` inside a `<Source>` use it without a
-`source` prop, and wait for a source named by id. A `<Layer beforeId>` whose
-layer isn't on the map yet goes on top, and moves into place once it is.
+`source` prop, and wait for a source named by id.
 
 MapLibre's global functions (`setWorkerUrl`, `addProtocol`,
 `setRTLTextPlugin`, `prewarm`, ...) don't need a component: import them from
 `maplibre-gl`.
+
+### Layer order
+
+Without `beforeId`, a layer goes on top when it is added. Layers inside the
+same `<Source>` stack in the order you declare them. Layers inside a
+`<Source>` are added after the layers beside it, so they end up above those,
+even above one declared after the source. A source with async data adds its
+layers once the data resolves.
+
+To place a nested layer, give it a `beforeId`: the id of the layer to put it
+under. That can be any layer on the map: one in the same `<Source>`, one in
+another, or one from the map style.
+
+```tsx
+<Source type="geojson" data={parks()}>
+  <Layer id="parks" type="fill" beforeId="outline" />
+</Source>
+<Layer id="outline" type="line" source="borders" />
+```
+
+While the named layer isn't on the map, the layer goes on top, as without
+`beforeId`. It moves into place once the named layer is added, and back to
+the top if that layer is removed. A `<Layer>` takes no children: nest layers
+in a `<Source>`, and order them with `beforeId`.
 
 ### Exported tables
 

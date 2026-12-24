@@ -212,6 +212,13 @@ export function App() {
 </Source>`}
 				/>
 				<p>
+					Layers in one <code>&lt;Source&gt;</code> stack in the order you declare them, above the
+					layers beside the source. To put one under another layer, name that layer in{" "}
+					<code>beforeId</code>: it can be in the same source, in another, or in the map style.
+					While the named layer isn't on the map, the layer goes on top, and it moves into place
+					once it is.
+				</p>
+				<p>
 					A <code>&lt;Popup&gt;</code>'s <code>html</code> goes to MapLibre's <code>setHTML</code>{" "}
 					as it is, without sanitising. Sanitise untrusted content first, or use <code>text</code>{" "}
 					or children, which are inserted as text and DOM nodes.

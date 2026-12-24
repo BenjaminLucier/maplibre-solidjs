@@ -1,6 +1,6 @@
 import type { FeatureCollection } from "geojson";
 import type { CustomLayerInterface, MapLayerMouseEvent } from "maplibre-gl";
-import { createSignal, Show } from "solid-js";
+import { createMemo, createSignal, Show } from "solid-js";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { CustomLayer, Layer } from "./layer.js";
 import { Source } from "./source.js";
@@ -164,6 +164,119 @@ describe("Layer", () => {
 		const { map } = rendered;
 		await styleLoaded(map);
 		await vi.waitFor(() => expect(map.getLayersOrder()).toEqual(["c", "label"]));
+	});
+
+	describe("inside a <Source>", () => {
+		const basemap = {
+			...EMPTY_STYLE,
+			layers: [{ id: "labels", type: "background" as const }],
+		};
+
+		test("stacks in declaration order, above the layers beside the source", async () => {
+			rendered = renderMap(() => (
+				<>
+					<Source type="geojson" data={world}>
+						<Layer id="a" type="circle" />
+						<Layer id="b" type="circle" />
+					</Source>
+					<Source type="geojson" data={world}>
+						<Layer id="c" type="circle" />
+					</Source>
+					<Layer id="beside" type="background" />
+				</>
+			));
+			const { map } = rendered;
+			await styleLoaded(map);
+			await vi.waitFor(() => expect(map.getLayersOrder()).toEqual(["beside", "a", "b", "c"]));
+		});
+
+		test("goes before a beforeId layer in its source, beside it or in the map style", async () => {
+			rendered = renderMap(
+				() => (
+					<>
+						<Source type="geojson" data={world}>
+							<Layer id="a" type="circle" />
+							<Layer id="under-a" type="circle" beforeId="a" />
+							<Layer id="under-beside" type="circle" beforeId="beside" />
+							<Layer id="under-labels" type="circle" beforeId="labels" />
+						</Source>
+						<Layer id="beside" type="background" />
+					</>
+				),
+				{ style: basemap },
+			);
+			const { map } = rendered;
+			await styleLoaded(map);
+			await vi.waitFor(() =>
+				expect(map.getLayersOrder()).toEqual([
+					"under-labels",
+					"labels",
+					"under-beside",
+					"beside",
+					"under-a",
+					"a",
+				]),
+			);
+		});
+
+		test("is on top while its beforeId layer, in another source, isn't on the map", async () => {
+			const [shown, setShown] = createSignal(false);
+			const [later, setLater] = createSignal(false);
+			rendered = renderMap(
+				() => (
+					<>
+						<Source type="geojson" data={world}>
+							<Layer id="a" type="circle" beforeId="target" />
+						</Source>
+						<Show when={shown()}>
+							<Source type="geojson" data={world}>
+								<Layer id="target" type="circle" />
+							</Source>
+						</Show>
+						<Show when={later()}>
+							<Layer id="later" type="background" />
+						</Show>
+					</>
+				),
+				{ style: basemap },
+			);
+			const { map } = rendered;
+			await styleLoaded(map);
+			await vi.waitFor(() => expect(map.getLayersOrder()).toEqual(["labels", "a"]));
+			setShown(true);
+			await vi.waitFor(() => expect(map.getLayersOrder()).toEqual(["labels", "a", "target"]));
+			setLater(true);
+			await vi.waitFor(() =>
+				expect(map.getLayersOrder()).toEqual(["labels", "a", "target", "later"]),
+			);
+			setShown(false);
+			await vi.waitFor(() => expect(map.getLayersOrder()).toEqual(["labels", "later", "a"]));
+		});
+
+		test("goes on top once its source's async data resolves", async () => {
+			const { promise, resolve } = Promise.withResolvers<FeatureCollection>();
+			const AsyncSource = () => {
+				const data = createMemo(() => promise);
+				return (
+					<Source type="geojson" data={data()}>
+						<Layer id="slow" type="circle" />
+					</Source>
+				);
+			};
+			rendered = renderMap(() => (
+				<>
+					<AsyncSource />
+					<Source type="geojson" data={world}>
+						<Layer id="fast" type="circle" />
+					</Source>
+				</>
+			));
+			const { map } = rendered;
+			await styleLoaded(map);
+			await vi.waitFor(() => expect(map.getLayersOrder()).toEqual(["fast"]));
+			resolve(world);
+			await vi.waitFor(() => expect(map.getLayersOrder()).toEqual(["fast", "slow"]));
+		});
 	});
 
 	test("keeps its place when it is re-created", async () => {
@@ -345,6 +458,10 @@ test("types props by layer type", () => {
 			<Layer type="background" source="world" />
 			{/* @ts-expect-error: not a layer type */}
 			<Layer type="polygon" />
+			{/* @ts-expect-error: a layer has no children */}
+			<Layer type="background">
+				<Layer type="background" />
+			</Layer>
 		</>
 	);
 	expect(typed).toBeTypeOf("function");
