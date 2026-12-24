@@ -1,4 +1,4 @@
-import { insert, isServer, type JSX } from "@solidjs/web";
+import { dynamic, insert, isServer, type JSX } from "@solidjs/web";
 import {
 	LngLat,
 	Map as MapLibreMap,
@@ -7,7 +7,15 @@ import {
 	type StyleSpecification,
 	type StyleSwapOptions,
 } from "maplibre-gl";
-import { createEffect, createMemo, createSignal, onCleanup, untrack } from "solid-js";
+import {
+	createEffect,
+	createMemo,
+	createSignal,
+	isHydrating,
+	onCleanup,
+	onSettled,
+	untrack,
+} from "solid-js";
 import { MapContext, type MapContextValue } from "./context.js";
 import { changedKeys, equal } from "./internal/equal.js";
 import { bindEvents } from "./internal/events.js";
@@ -55,6 +63,27 @@ export type MapProps = AllowUndefined<Omit<MapOptions, "container">> &
 		children?: JSX.Element;
 	};
 
+const renderDiv = dynamic(() => "div", { static: true });
+
+/**
+ * The map's `<div>`. As JSX it would compile to a client-only template that runs on import, so
+ * importing the published build on a server would throw, and it couldn't claim the server's `<div>`
+ * while hydrating.
+ */
+function renderContainer(props: MapProps): JSX.Element {
+	return renderDiv({
+		get id() {
+			return props.id;
+		},
+		get class() {
+			return props.class;
+		},
+		get style() {
+			return props.containerStyle;
+		},
+	});
+}
+
 /**
  * A MapLibre map. Takes every `MapOptions` option as a prop, and every map event as an `on*` prop
  * (`onLoad`, `onMoveEnd`, ...).
@@ -72,19 +101,10 @@ export type MapProps = AllowUndefined<Omit<MapOptions, "container">> &
  * components are carried over into it.
  */
 export function Map(props: MapProps): JSX.Element {
-	if (isServer) {
-		return <div id={props.id} class={props.class} style={props.containerStyle} />;
-	}
+	if (isServer) return renderContainer(props);
 
 	const external = untrack(() => props.container);
-	const element =
-		external === undefined
-			? ((<div id={props.id} class={props.class} style={props.containerStyle} />) as HTMLDivElement)
-			: undefined;
-	// Solid clones JSX from a <template>, so until it is inserted the element belongs to the
-	// template's inert document. MapLibre listens for the rest of a drag on its container's document,
-	// which must be this one.
-	if (element) document.adoptNode(element);
+	const element = external === undefined ? (renderContainer(props) as HTMLDivElement) : undefined;
 	const container = element ?? (external as HTMLElement | string);
 
 	const applied: Partial<MapOptions> = {};
@@ -142,7 +162,14 @@ export function Map(props: MapProps): JSX.Element {
 	);
 	onCleanup(() => map.remove());
 
-	const content = () => <MapContext value={ctx}>{props.children}</MapContext>;
+	// The server renders no children, so there is nothing for them to claim while the page hydrates.
+	const [hydrated, setHydrated] = createSignal(!isHydrating());
+	onSettled(() => {
+		setHydrated(true);
+	});
+	const content = () => (
+		<MapContext value={ctx}>{hydrated() ? props.children : undefined}</MapContext>
+	);
 	if (!element) return content();
 	// Insert before a marker: without one, Solid owns all of the element's children and clears
 	// MapLibre's canvas and controls when they change.
