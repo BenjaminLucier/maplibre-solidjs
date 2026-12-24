@@ -370,6 +370,24 @@ describe("Map", () => {
 		expect(set).toHaveBeenCalledTimes(2);
 	});
 
+	test("keeps changed global state when the style is rebuilt", async () => {
+		const [state, setState] = createSignal<Record<string, unknown>>({ a: 1, b: 2 });
+		rendered = renderMap(undefined, {
+			get globalState() {
+				return state();
+			},
+		});
+		const { map } = rendered;
+		await styleLoaded(map);
+		setState({ a: 5 });
+		await tick();
+		expect(map.getGlobalState()).toEqual({ a: 5, b: null });
+		map.setStyle(EMPTY_STYLE, { diff: false });
+		await map.once("style.load");
+		await tick();
+		expect(map.getGlobalState()).toEqual({ a: 5, b: null });
+	});
+
 	test("calls event props, including events fired during load", async () => {
 		const onLoad = vi.fn();
 		const onStyleLoad = vi.fn();
