@@ -17,11 +17,13 @@ describe("Map on the server", () => {
 				<Marker lngLat={[0, 0]} />
 			</Map>
 		));
-		expect(html).toBe('<div id="the-map" class="map" style="width:400px;height:300px"></div>');
+		expect(html).toBe(
+			'<div _hk=0 id="the-map" class="map" style="width:400px;height:300px"></div>',
+		);
 	});
 
 	test("takes containerStyle as a string", () => {
 		const html = renderToString(() => <Map containerStyle="height: 100px" />);
-		expect(html).toBe('<div style="height: 100px"></div>');
+		expect(html).toBe('<div _hk=0 style="height: 100px"></div>');
 	});
 });
