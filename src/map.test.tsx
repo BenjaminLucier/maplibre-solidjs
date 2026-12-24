@@ -263,6 +263,34 @@ describe("Map", () => {
 		expect(map.dragPan.isEnabled()).toBe(true);
 	});
 
+	test("applies changed scrollZoom options while it is enabled", async () => {
+		const [scrollZoom, setScrollZoom] = createSignal<MapProps["scrollZoom"]>(true);
+		rendered = renderMap(undefined, {
+			center: [0, 0],
+			zoom: 3,
+			get scrollZoom() {
+				return scrollZoom();
+			},
+		});
+		const { map } = rendered;
+		await styleLoaded(map);
+		setScrollZoom({ around: "center" });
+		await tick();
+		const box = map.getCanvas().getBoundingClientRect();
+		map.getCanvas().dispatchEvent(
+			new WheelEvent("wheel", {
+				bubbles: true,
+				cancelable: true,
+				clientX: box.left + 20,
+				clientY: box.top + 20,
+				deltaY: -200,
+			}),
+		);
+		await vi.waitFor(() => expect(map.getZoom()).toBeGreaterThan(3.1));
+		expect(map.getCenter().lng).toBeCloseTo(0);
+		expect(map.getCenter().lat).toBeCloseTo(0);
+	});
+
 	test("moves the camera for changed camera props only", async () => {
 		const [zoom, setZoom] = createSignal(2);
 		const [center, setCenter] = createSignal<[number, number]>([0, 0]);
