@@ -135,7 +135,7 @@ export function Map(props: MapProps): JSX.Element {
 		untrack(() => props.id),
 		ctx,
 	);
-	applyOptions(map, ctx.ready, props, applied, owned);
+	applyOptions(ctx, props, applied);
 	applyRef(
 		untrack(() => props.ref),
 		map,
@@ -153,11 +153,9 @@ export function Map(props: MapProps): JSX.Element {
 
 /** Keeps the map in line with props that changed after construction. */
 function applyOptions(
-	map: MapLibreMap,
-	ready: () => MapLibreMap,
+	{ map, ready, styleRevision, owned }: MapContextValue,
 	props: MapProps,
 	applied: Record<string, unknown>,
-	owned: MapContextValue["owned"],
 ): void {
 	// Each effect compares with the value last applied, so only props that actually changed reach
 	// MapLibre.
@@ -228,16 +226,24 @@ function applyOptions(
 		}
 	});
 
+	const initialState = applied["globalState"];
+	let appliedRevision = 0;
 	createEffect(
 		() => {
 			ready();
-			return read(["globalState"])();
+			return { ...read(["globalState"])(), revision: styleRevision() };
 		},
-		(next) => {
+		(next: Record<string, unknown>) => {
 			const prev = applied["globalState"] as Record<string, unknown> | undefined;
 			const state = next["globalState"] as Record<string, unknown> | undefined;
+			// A new style starts from the state the map was constructed with, so set every key again.
+			const keys =
+				next["revision"] === appliedRevision
+					? changedKeys(prev, state)
+					: Object.keys({ ...(initialState as typeof prev), ...prev, ...state });
+			appliedRevision = next["revision"] as number;
 			applied["globalState"] = state;
-			for (const key of changedKeys(prev, state)) {
+			for (const key of keys) {
 				attempt(map, () => map.setGlobalStateProperty(key, state?.[key] ?? null));
 			}
 		},
