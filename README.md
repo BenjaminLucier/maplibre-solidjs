@@ -50,8 +50,13 @@ setWorkerUrl(workerUrl);
 ```
 
 ```ts
-// vite.config.ts: the worker is an ES module.
+// vite.config.ts
+import solid from "@solidjs/vite-plugin";
+import { defineConfig } from "vite";
+
 export default defineConfig({
+  plugins: [solid()],
+  // MapLibre's worker is an ES module.
   worker: { format: "es" },
 });
 ```
@@ -197,7 +202,7 @@ it in a tracking scope and Solid waits for it:
 
 ```tsx
 import { Loading } from "@solidjs/web";
-import { createMapState, useMap } from "maplibre-solidjs";
+import { createMapState, Map, useMap } from "maplibre-solidjs";
 
 function Zoom() {
   const map = useMap();
@@ -222,6 +227,9 @@ promise. The component adds its source, layer or image once the value has
 resolved, and reports a rejection as a map `error` event:
 
 ```tsx
+import { createMemo } from "solid-js";
+import { Layer, Source } from "maplibre-solidjs";
+
 const parks = createMemo(async () => (await fetch("/parks.geojson")).json());
 
 <Source type="geojson" data={parks()}>
