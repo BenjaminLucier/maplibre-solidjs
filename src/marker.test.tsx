@@ -367,6 +367,51 @@ describe("Popup", () => {
 		expect(onClose).toHaveBeenCalledOnce();
 	});
 
+	test("opens with the className it was given while closed, or while open before", async () => {
+		const [className, setClassName] = createSignal("one");
+		let marker: MapLibreMarker | undefined;
+		let popup: MapLibrePopup | undefined;
+		rendered = renderMap(() => (
+			<Marker lngLat={[0, 0]} ref={(m) => (marker = m)}>
+				<Popup text="Here" className={className()} ref={(p) => (popup = p)} />
+			</Marker>
+		));
+		await styleLoaded(rendered.map);
+		await tick();
+		const classes = () =>
+			["one", "two", "three"].filter((name) => popup?.getElement().classList.contains(name));
+		setClassName("two");
+		await tick();
+		marker?.togglePopup();
+		expect(classes()).toEqual(["two"]);
+		setClassName("three");
+		await tick();
+		expect(classes()).toEqual(["three"]);
+		marker?.togglePopup();
+		marker?.togglePopup();
+		expect(classes()).toEqual(["three"]);
+	});
+
+	test("returns to its marker's offset when offset is removed", async () => {
+		const [offset, setOffset] = createSignal<number | undefined>();
+		let popup: MapLibrePopup | undefined;
+		rendered = renderMap(() => (
+			<Marker lngLat={[0, 0]}>
+				<Popup text="Here" offset={offset()} ref={(p) => (popup = p)} />
+			</Marker>
+		));
+		await styleLoaded(rendered.map);
+		await tick();
+		const clearOfThePin = popup?.options.offset;
+		expect(clearOfThePin).toBeDefined();
+		setOffset(5);
+		await tick();
+		expect(popup?.options.offset).toBe(5);
+		setOffset(undefined);
+		await tick();
+		expect(popup?.options.offset).toEqual(clearOfThePin);
+	});
+
 	test("stays open inside a marker when re-created, without events", async () => {
 		const onOpen = vi.fn();
 		const onClose = vi.fn();

@@ -158,12 +158,20 @@ export function Popup(props: PopupProps): JSX.Element {
 					popup.setLngLat(next.lngLat);
 				}
 			}
-			if (changed("offset")) popup.setOffset(next.offset);
+			if (changed("offset")) {
+				// Only marker.setPopup gives a popup the offset that clears the marker.
+				if (next.marker && next.offset === undefined) return false;
+				popup.setOffset(next.offset);
+			}
 			if (changed("maxWidth")) popup.setMaxWidth(next.maxWidth ?? "240px");
 			if (changed("padding")) popup.setPadding(next.padding);
 			if (changed("subpixelPositioning"))
 				popup.setSubpixelPositioning(next.subpixelPositioning ?? false);
-			if (changed("className")) swapClasses(popup, prev.className, next.className);
+			if (changed("className")) {
+				swapClasses(popup, prev.className, next.className);
+				// The popup builds its element from this each time it opens.
+				popup.options.className = next.className ?? "";
+			}
 			if (changed("content")) setContent(popup, next.content);
 			return true;
 		},
