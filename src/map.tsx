@@ -188,11 +188,11 @@ function applyOptions(
 				enable(options?: unknown): void;
 				disable(): void;
 			};
-			attempt(map, () =>
-				value === false
-					? handler.disable()
-					: handler.enable(typeof value === "object" ? value : undefined),
-			);
+			attempt(map, () => {
+				// scrollZoom ignores new options while it is enabled.
+				if (value === false || key === "scrollZoom") handler.disable();
+				if (value !== false) handler.enable(typeof value === "object" ? value : undefined);
+			});
 		}
 	});
 
