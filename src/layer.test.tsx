@@ -1,5 +1,10 @@
 import type { FeatureCollection } from "geojson";
-import type { CustomLayerInterface, MapLayerMouseEvent } from "maplibre-gl";
+import type {
+	CustomLayerInterface,
+	MapLayerMouseEvent,
+	Map as MapLibreMap,
+	StyleSpecification,
+} from "maplibre-gl";
 import { createSignal, Show } from "solid-js";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { CustomLayer, Layer } from "./layer.js";
@@ -351,6 +356,12 @@ test("types props by layer type", () => {
 });
 
 describe("CustomLayer", () => {
+	const customLayer = (id: string): CustomLayerInterface => ({ id, type: "custom", render() {} });
+	const basemap = (...ids: string[]): StyleSpecification => ({
+		...EMPTY_STYLE,
+		layers: ids.map((id) => ({ id, type: "background" })),
+	});
+
 	test("adds the custom layer and removes it on unmount", async () => {
 		const onAdd = vi.fn();
 		const onRemove = vi.fn();
@@ -375,5 +386,100 @@ describe("CustomLayer", () => {
 		await tick();
 		expect(map.getLayer("custom")).toBeUndefined();
 		expect(onRemove).toHaveBeenCalledOnce();
+	});
+
+	describe.each([
+		["diffed", true],
+		["full", false],
+	])("across a %s style change", (_, diff) => {
+		const switchStyle = async (map: MapLibreMap, style: StyleSpecification) => {
+			const loaded = map.once("style.load");
+			map.setStyle(style, { diff });
+			await loaded;
+			await tick(50);
+		};
+
+		test("stays on top of the new basemap", async () => {
+			const layer = customLayer("custom");
+			rendered = renderMap(() => <CustomLayer layer={layer} />, {
+				style: basemap("base", "labels"),
+			});
+			const { map } = rendered;
+			await styleLoaded(map);
+			expect(map.getLayersOrder()).toEqual(["base", "labels", "custom"]);
+			await switchStyle(map, basemap("base2", "labels2"));
+			expect(map.getLayersOrder()).toEqual(["base2", "labels2", "custom"]);
+		});
+
+		test("stays right before its beforeId layer", async () => {
+			const layer = customLayer("custom");
+			rendered = renderMap(() => <CustomLayer layer={layer} beforeId="labels" />, {
+				style: basemap("base", "labels"),
+			});
+			const { map } = rendered;
+			await styleLoaded(map);
+			expect(map.getLayersOrder()).toEqual(["base", "custom", "labels"]);
+			await switchStyle(map, basemap("base2", "labels"));
+			expect(map.getLayersOrder()).toEqual(["base2", "custom", "labels"]);
+		});
+
+		test("keeps its order among the other components' layers", async () => {
+			const [first, second] = [customLayer("first"), customLayer("second")];
+			rendered = renderMap(
+				() => (
+					<>
+						<CustomLayer layer={first} />
+						<CustomLayer layer={second} />
+						<Layer id="mine" type="background" />
+					</>
+				),
+				{ style: basemap("base") },
+			);
+			const { map } = rendered;
+			await styleLoaded(map);
+			expect(map.getLayersOrder()).toEqual(["base", "first", "second", "mine"]);
+			await switchStyle(map, basemap("base2"));
+			expect(map.getLayersOrder()).toEqual(["base2", "first", "second", "mine"]);
+		});
+	});
+
+	test("keeps its place when the map's style prop changes", async () => {
+		const layer = customLayer("custom");
+		const [style, setStyle] = createSignal(basemap("base", "labels"));
+		rendered = renderMap(() => <CustomLayer layer={layer} beforeId="labels" />, {
+			get style() {
+				return style();
+			},
+		});
+		const { map } = rendered;
+		await styleLoaded(map);
+		setStyle(basemap("base2", "labels"));
+		await vi.waitFor(() => expect(map.getLayersOrder()).toEqual(["base2", "custom", "labels"]));
+	});
+
+	test("goes on top when it is mounted again after a style that changed nothing", async () => {
+		const layer = customLayer("custom");
+		const [shown, setShown] = createSignal(true);
+		const [mine, setMine] = createSignal(false);
+		rendered = renderMap(() => (
+			<>
+				<Show when={shown()}>
+					<CustomLayer layer={layer} />
+				</Show>
+				<Show when={mine()}>
+					<Layer id="mine" type="background" />
+				</Show>
+			</>
+		));
+		const { map } = rendered;
+		await styleLoaded(map);
+		setMine(true);
+		await tick();
+		expect(map.getLayersOrder()).toEqual(["custom", "mine"]);
+		map.setStyle(EMPTY_STYLE);
+		setShown(false);
+		await tick();
+		setShown(true);
+		await vi.waitFor(() => expect(map.getLayersOrder()).toEqual(["mine", "custom"]));
 	});
 });

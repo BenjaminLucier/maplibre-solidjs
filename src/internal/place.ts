@@ -5,13 +5,18 @@ const above = new WeakMap<MapLibreMap, Map<string, string>>();
 
 /**
  * Remembers where `layers` (current id to next id) are, before they are taken off the map to be
- * added again, since `addLayer` without a `beforeId` puts a layer on top.
+ * added again, since `addLayer` without a `beforeId` puts a layer on top. `order` is the map's
+ * layers, without any that can't be the one that stays.
  */
-export function keepPlace(map: MapLibreMap, layers: ReadonlyMap<string, string>): void {
+export function keepPlace(
+	map: MapLibreMap,
+	layers: ReadonlyMap<string, string>,
+	order = map.getLayersOrder(),
+): void {
 	const places = above.get(map) ?? new Map<string, string>();
 	above.set(map, places);
 	let stays: string | undefined;
-	for (const id of map.getLayersOrder().reverse()) {
+	for (const id of order.toReversed()) {
 		const next = layers.get(id);
 		if (next === undefined) stays = id;
 		else if (stays === undefined) places.delete(next);

@@ -197,8 +197,11 @@ export interface CustomLayerProps {
  */
 export function CustomLayer(props: CustomLayerProps): JSX.Element {
 	const ctx = useMapContext();
+	const id = createMemo(() => props.layer.id);
 	const before = createBeforeId(ctx, () => props.beforeId);
 
+	// A style change may have recorded a place that was never taken.
+	onCleanup(() => forgetPlace(ctx.map, untrack(id)));
 	reconcile<{ layer: CustomLayerInterface; before: string | undefined }, string>(ctx, {
 		spec: () => ({ layer: props.layer, before: before() }),
 		create(map, { layer, before }) {

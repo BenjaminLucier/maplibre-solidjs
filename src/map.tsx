@@ -19,6 +19,7 @@ import {
 import { MapContext, type MapContextValue } from "./context.js";
 import { changedKeys, equal } from "./internal/equal.js";
 import { bindEvents } from "./internal/events.js";
+import { keepPlace, takePlace } from "./internal/place.js";
 import { attempt } from "./internal/reconcile.js";
 import { applyRef } from "./internal/ref.js";
 import type { AllowUndefined } from "./internal/types.js";
@@ -113,11 +114,21 @@ export function Map(props: MapProps): JSX.Element {
 		if (value !== undefined) (applied as Record<string, unknown>)[key] = value;
 	}
 	const owned = { sources: new Set<string>(), layers: new Set<string>() };
+	// While a style is rebuilt from scratch, `map.style` is already the new, empty one.
+	let loaded: MapLibreMap["style"] | undefined;
+	let customLayers: string[] = [];
+	const carry = (prev: StyleSpecification | undefined, next: StyleSpecification) => {
+		const style = carryOver(owned, prev, next);
+		if (prev && loaded) {
+			customLayers = keepCustomLayers(map, owned, loaded.getLayersOrder(), prev, style);
+		}
+		return style;
+	};
 	const map = new MapLibreMap({
 		...applied,
 		container,
 		transformStyle: (prev, next) =>
-			carryOver(owned, prev, untrack(() => props.transformStyle)?.(prev, next) ?? next),
+			carry(prev, untrack(() => props.transformStyle)?.(prev, next) ?? next),
 	});
 
 	// MapLibre fires style events from calls components make as they are disposed.
@@ -133,6 +144,12 @@ export function Map(props: MapProps): JSX.Element {
 	};
 	map.on("styledataloading", () => setStyleLoaded(false));
 	map.on("style.load", () => {
+		loaded = map.style;
+		// A rebuilt style has dropped them: their components add them back in place.
+		for (const id of customLayers) {
+			if (map.getLayer(id)) map.moveLayer(id, takePlace(map, id));
+		}
+		customLayers = [];
 		setStyleLoaded(true);
 		setStyleRevision((r) => r + 1);
 		changed();
@@ -157,7 +174,7 @@ export function Map(props: MapProps): JSX.Element {
 		untrack(() => props.id),
 		ctx,
 	);
-	applyOptions(ctx, props, applied);
+	applyOptions(ctx, props, applied, carry);
 	applyRef(
 		untrack(() => props.ref),
 		map,
@@ -182,9 +199,10 @@ export function Map(props: MapProps): JSX.Element {
 
 /** Keeps the map in line with props that changed after construction. */
 function applyOptions(
-	{ map, ready, styleRevision, owned }: MapContextValue,
+	{ map, ready, styleRevision }: MapContextValue,
 	props: MapProps,
 	applied: Record<string, unknown>,
+	carry: (prev: StyleSpecification | undefined, next: StyleSpecification) => StyleSpecification,
 ): void {
 	// Each effect compares with the value last applied, so only props that actually changed reach
 	// MapLibre.
@@ -290,10 +308,10 @@ function applyOptions(
 			const transform = next["transformStyle"] as MapOptions["transformStyle"];
 			// With a transformStyle, MapLibre waits for the current style to load before it switches,
 			// which never happens after a failed load. Until then there is nothing to carry over.
-			const carry: StyleSwapOptions["transformStyle"] = (prev, style) =>
-				carryOver(owned, prev, transform?.(prev, style) ?? style);
+			const carried: StyleSwapOptions["transformStyle"] = (prev, style) =>
+				carry(prev, transform?.(prev, style) ?? style);
 			const options = {
-				transformStyle: map.getStyle() ? carry : transform,
+				transformStyle: map.getStyle() ? carried : transform,
 			} as StyleSwapOptions & StyleOptions;
 			if (next["validateStyle"] !== undefined) {
 				options.validate = next["validateStyle"] as boolean;
@@ -379,4 +397,27 @@ function carryOver(
 		present.add(layer.id);
 	});
 	return { ...next, sources, layers };
+}
+
+/**
+ * Remembers where components' custom layers go in the incoming style, by the same rule as
+ * `carryOver`, and returns their ids from the bottom up. MapLibre leaves custom layers out of the
+ * serialized style, so `carryOver` can't place them, and a diff adds new layers on top of them.
+ */
+function keepCustomLayers(
+	map: MapLibreMap,
+	owned: MapContextValue["owned"],
+	order: string[],
+	prev: StyleSpecification,
+	next: StyleSpecification,
+): string[] {
+	const serialized = new Set(prev.layers.map((layer) => layer.id));
+	const present = new Set(next.layers.map((layer) => layer.id));
+	const custom = order.filter((id) => owned.layers.has(id) && !serialized.has(id));
+	keepPlace(
+		map,
+		new globalThis.Map(custom.map((id) => [id, id])),
+		order.filter((id) => present.has(id) || custom.includes(id)),
+	);
+	return custom;
 }
