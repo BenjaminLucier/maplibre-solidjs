@@ -151,6 +151,59 @@ describe("Projection", () => {
 	});
 });
 
+describe("Unmounting around a style change", () => {
+	test("reports nothing while the new style loads", async () => {
+		const [shown, setShown] = createSignal(true);
+		const onError = vi.fn();
+		rendered = renderMap(
+			() => (
+				<Show when={shown()}>
+					<Sky sky-color="#ff0000" />
+					<Light intensity={0.2} />
+					<Projection type="globe" />
+					<Sprite id="icons" url="data:," />
+				</Show>
+			),
+			{ onError },
+		);
+		const { map } = rendered;
+		await styleLoaded(map);
+		// The sprite itself doesn't load.
+		await vi.waitFor(() => expect(onError).toHaveBeenCalled());
+		onError.mockClear();
+		map.setStyle(EMPTY_STYLE, { diff: false });
+		setShown(false);
+		await map.once("style.load");
+		await tick();
+		expect(onError).not.toHaveBeenCalled();
+		expect(map.getStyle()).toEqual(EMPTY_STYLE);
+	});
+
+	test("leaves the new style's value alone", async () => {
+		const [shown, setShown] = createSignal(true);
+		const [style, setStyle] = createSignal({ ...EMPTY_STYLE, sky: { "sky-color": "#111111" } });
+		rendered = renderMap(
+			() => (
+				<Show when={shown()}>
+					<Sky sky-color="#ff0000" />
+				</Show>
+			),
+			{
+				get style() {
+					return style();
+				},
+			},
+		);
+		const { map } = rendered;
+		await styleLoaded(map);
+		map.once("style.load", () => setShown(false));
+		setStyle({ ...EMPTY_STYLE, sky: { "sky-color": "#222222" } });
+		await vi.waitFor(() => expect(map.getStyle().sky?.["sky-color"]).not.toBe("#ff0000"));
+		await tick();
+		expect(map.getSky()).toEqual({ "sky-color": "#222222" });
+	});
+});
+
 describe("Glyphs and FontFaces", () => {
 	test("set the style's glyphs and font faces", async () => {
 		rendered = renderMap(() => (
