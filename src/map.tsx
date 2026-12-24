@@ -120,10 +120,12 @@ export function Map(props: MapProps): JSX.Element {
 			carryOver(owned, prev, untrack(() => props.transformStyle)?.(prev, next) ?? next),
 	});
 
-	const [styleLoaded, setStyleLoaded] = createSignal(false);
-	const [styleVersion, setStyleVersion] = createSignal(0);
-	const [styleRevision, setStyleRevision] = createSignal(0);
-	const [styleData, setStyleData] = createSignal(0);
+	// MapLibre fires style events from calls components make as they are disposed.
+	const written = { ownedWrite: true };
+	const [styleLoaded, setStyleLoaded] = createSignal(false, written);
+	const [styleVersion, setStyleVersion] = createSignal(0, written);
+	const [styleRevision, setStyleRevision] = createSignal(0, written);
+	const [styleData, setStyleData] = createSignal(0, written);
 	const touch = () => setStyleVersion((v) => v + 1);
 	const changed = () => {
 		setStyleData((v) => v + 1);

@@ -83,4 +83,14 @@ describe("MapImage", () => {
 		await map.once("style.load");
 		await vi.waitFor(() => expect(map.hasImage("dot")).toBe(true));
 	});
+
+	test("reports nothing when it is unmounted with the map", async () => {
+		const onError = vi.fn();
+		rendered = renderMap(() => <MapImage id="dot" image={pixels(2)} />, { onError });
+		await styleLoaded(rendered.map);
+		expect(rendered.map.hasImage("dot")).toBe(true);
+		rendered.dispose();
+		rendered = undefined;
+		expect(onError).not.toHaveBeenCalled();
+	});
 });
