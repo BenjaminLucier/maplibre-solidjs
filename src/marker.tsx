@@ -113,9 +113,12 @@ export function Marker(props: MarkerProps): JSX.Element {
 			if (changed("rotation")) marker.setRotation(next.rotation ?? 0);
 			if (changed("rotationAlignment"))
 				marker.setRotationAlignment(next.rotationAlignment ?? "auto");
-			if (changed("pitchAlignment")) marker.setPitchAlignment(next.pitchAlignment ?? "auto");
+			// MapLibre resolves "auto" to the rotation alignment only when it is set.
+			if (changed("pitchAlignment") || changed("rotationAlignment"))
+				marker.setPitchAlignment(next.pitchAlignment ?? "auto");
 			if (changed("opacity") || changed("opacityWhenCovered")) {
-				marker.setOpacity(next.opacity, next.opacityWhenCovered);
+				// MapLibre keeps the old value of whichever one is undefined.
+				marker.setOpacity(next.opacity ?? "1", next.opacityWhenCovered ?? "0.2");
 			}
 			if (changed("subpixelPositioning"))
 				marker.setSubpixelPositioning(next.subpixelPositioning ?? false);
