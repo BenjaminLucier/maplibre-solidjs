@@ -45,9 +45,13 @@ interface LayerOwnProps {
 	/** The layer id. Generated when omitted. */
 	id?: string | undefined;
 	/**
-	 * The id of an existing layer to insert this one before; on top when omitted. Changing it moves
-	 * the layer (`moveLayer`). If that layer isn't on the map yet, this one is moved there once it
-	 * is. A layer that has to be re-created, on its own or with its source, keeps its place.
+	 * The id of the layer to insert this one before (under): in the same `<Source>`, in another, or
+	 * from the map style. Changing it moves the layer (`moveLayer`). While that layer isn't on the
+	 * map, this one goes on top, and it moves into place once it is.
+	 *
+	 * When omitted, the layer goes on top as it is added: layers in one `<Source>` stack in the order
+	 * they are declared, above the layers beside the source. A layer that has to be re-created, on
+	 * its own or with its source, keeps its place.
 	 */
 	beforeId?: string | undefined;
 	/** Receives MapLibre's style layer each time the layer is added. */
