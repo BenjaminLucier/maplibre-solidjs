@@ -213,6 +213,34 @@ describe("Map", () => {
 		},
 	);
 
+	test.each([
+		["minZoom", "maxZoom", [0, 5], [8, 12]],
+		["minZoom", "maxZoom", [8, 12], [0, 5]],
+		["minPitch", "maxPitch", [0, 20], [30, 60]],
+		["minPitch", "maxPitch", [30, 60], [0, 20]],
+	] as const)("moves the %s to %s range from %j to %j", async (min, max, from, to) => {
+		const [range, setRange] = createSignal<readonly [number, number]>(from);
+		const onError = vi.fn();
+		rendered = renderMap(undefined, {
+			get [min]() {
+				return range()[0];
+			},
+			get [max]() {
+				return range()[1];
+			},
+			onError,
+		});
+		const { map } = rendered;
+		setRange(to);
+		await tick();
+		const actual =
+			min === "minZoom"
+				? [map.getMinZoom(), map.getMaxZoom()]
+				: [map.getMinPitch(), map.getMaxPitch()];
+		expect(actual).toEqual(to);
+		expect(onError).not.toHaveBeenCalled();
+	});
+
 	test("enables and disables interaction handlers", async () => {
 		const [dragPan, setDragPan] = createSignal<boolean | undefined>(true);
 		const [cooperativeGestures, setCooperativeGestures] = createSignal(false);
