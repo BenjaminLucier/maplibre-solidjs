@@ -1,4 +1,4 @@
-import { ArrowRight } from "@lucide/solid";
+import ArrowRight from "@lucide/solid/icons/arrow-right";
 import { For } from "solid-js";
 import { EXAMPLES } from "../examples";
 import { usePageTitle } from "../title";

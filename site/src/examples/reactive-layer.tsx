@@ -12,7 +12,7 @@ export function ReactiveLayer() {
 	return (
 		<Map style={basemap()} center={[30, 20]} zoom={1.3} class="h-full w-full">
 			<Source type="geojson" data={cities}>
-				{/* Each change goes through setPaintProperty or setFilter; the layer is never re-created. */}
+				{/* setPaintProperty or setFilter applies each change; the layer is never re-created. */}
 				<Layer
 					type="circle"
 					filter={[">=", ["get", "population"], minPopulation()]}

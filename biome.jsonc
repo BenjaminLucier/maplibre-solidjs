@@ -1,5 +1,5 @@
 {
-	"$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
+	"$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
 	"vcs": {
 		"enabled": true,
 		"clientKind": "git",
@@ -15,7 +15,21 @@
 		"rules": {
 			"preset": "recommended",
 			"complexity": {
+				// noPropertyAccessFromIndexSignature (tsconfig) requires the bracket form this rewrites.
 				"useLiteralKeys": "off"
+			},
+			"correctness": {
+				"noUnusedVariables": "error"
+			},
+			"style": {
+				"noNonNullAssertion": "error",
+				"useFilenamingConvention": {
+					"level": "error",
+					"options": {
+						"filenameCases": ["kebab-case"],
+						"requireAscii": true
+					}
+				}
 			}
 		}
 	},
@@ -29,6 +43,8 @@
 	},
 	"overrides": [
 		{
+			// Node resolves the published build's relative imports, which needs their .js. Components are
+			// named after MapLibre's, Map included.
 			"includes": ["src/**"],
 			"linter": {
 				"rules": {
@@ -51,6 +67,17 @@
 			"includes": ["site/**"],
 			"linter": {
 				"rules": {
+					"style": {
+						// Vite doesn't pre-bundle a Solid package, so the barrel loads every icon in development.
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"paths": {
+									"@lucide/solid": "Import each icon from @lucide/solid/icons/<name>."
+								}
+							}
+						}
+					},
 					"suspicious": {
 						"noShadowRestrictedNames": "off"
 					}

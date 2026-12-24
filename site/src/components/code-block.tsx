@@ -1,4 +1,5 @@
-import { Check, Copy } from "@lucide/solid";
+import Check from "@lucide/solid/icons/check";
+import Copy from "@lucide/solid/icons/copy";
 import { createMemo, createSignal, For, Show } from "solid-js";
 import { highlight, type Language } from "../highlight";
 

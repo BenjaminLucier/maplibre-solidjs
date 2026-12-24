@@ -1,4 +1,4 @@
-import { ArrowLeft } from "@lucide/solid";
+import ArrowLeft from "@lucide/solid/icons/arrow-left";
 import { useParams } from "@solidjs/router";
 import { dynamic, Loading } from "@solidjs/web";
 import { createMemo, Show } from "solid-js";
