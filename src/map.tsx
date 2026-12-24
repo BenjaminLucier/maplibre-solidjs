@@ -280,9 +280,13 @@ function applyOptions(
 		(next) => {
 			if (changes(["style"], next).length === 0) return;
 			const transform = next["transformStyle"] as MapOptions["transformStyle"];
-			const options: StyleSwapOptions & StyleOptions = {
-				transformStyle: (prev, style) => carryOver(owned, prev, transform?.(prev, style) ?? style),
-			};
+			// With a transformStyle, MapLibre waits for the current style to load before it switches,
+			// which never happens after a failed load. Until then there is nothing to carry over.
+			const carry: StyleSwapOptions["transformStyle"] = (prev, style) =>
+				carryOver(owned, prev, transform?.(prev, style) ?? style);
+			const options = {
+				transformStyle: map.getStyle() ? carry : transform,
+			} as StyleSwapOptions & StyleOptions;
 			if (next["validateStyle"] !== undefined) {
 				options.validate = next["validateStyle"] as boolean;
 			}

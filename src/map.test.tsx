@@ -425,6 +425,19 @@ describe("Map", () => {
 		});
 		await vi.waitFor(() => expect(map.getLayer("background")).toBeDefined());
 	});
+
+	test("switches to a working style after one that failed to load", async () => {
+		const [style, setStyle] = createSignal<MapProps["style"]>("data:application/json,not-a-style");
+		rendered = renderMap(undefined, {
+			get style() {
+				return style();
+			},
+		});
+		const { map } = rendered;
+		await map.once("error");
+		setStyle({ version: 8, sources: {}, layers: [{ id: "background", type: "background" }] });
+		await vi.waitFor(() => expect(map.getLayer("background")).toBeDefined());
+	});
 });
 
 describe("useMap", () => {
