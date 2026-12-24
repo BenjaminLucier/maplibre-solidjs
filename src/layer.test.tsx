@@ -1,10 +1,5 @@
 import type { FeatureCollection } from "geojson";
-import type {
-	CustomLayerInterface,
-	MapLayerMouseEvent,
-	Map as MapLibreMap,
-	StyleSpecification,
-} from "maplibre-gl";
+import type { CustomLayerInterface, MapLayerMouseEvent } from "maplibre-gl";
 import { createSignal, Show } from "solid-js";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { CustomLayer, Layer } from "./layer.js";
@@ -357,7 +352,7 @@ test("types props by layer type", () => {
 
 describe("CustomLayer", () => {
 	const customLayer = (id: string): CustomLayerInterface => ({ id, type: "custom", render() {} });
-	const basemap = (...ids: string[]): StyleSpecification => ({
+	const basemap = (...ids: string[]): typeof EMPTY_STYLE => ({
 		...EMPTY_STYLE,
 		layers: ids.map((id) => ({ id, type: "background" })),
 	});
@@ -392,7 +387,7 @@ describe("CustomLayer", () => {
 		["diffed", true],
 		["full", false],
 	])("across a %s style change", (_, diff) => {
-		const switchStyle = async (map: MapLibreMap, style: StyleSpecification) => {
+		const switchStyle = async (map: Rendered["map"], style: typeof EMPTY_STYLE) => {
 			const loaded = map.once("style.load");
 			map.setStyle(style, { diff });
 			await loaded;
