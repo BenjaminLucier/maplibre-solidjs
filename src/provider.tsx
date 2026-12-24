@@ -63,8 +63,12 @@ export function useMapById(id: string | Accessor<string>): Accessor<MapLibreMap>
 	const registry = useContext(MapRegistryContext);
 	if (!registry) throw new Error("useMapById must be used inside <MapProvider>");
 	const key = typeof id === "function" ? id : () => id;
-	return createMemo(() => {
-		const ctx = registry.maps().get(key());
-		return ctx ? ctx.ready() : new Promise<MapLibreMap>(() => {});
-	});
+	return createMemo(
+		() => {
+			const ctx = registry.maps().get(key());
+			return ctx ? ctx.ready() : new Promise<MapLibreMap>(() => {});
+		},
+		// On a server there never is a map, and the response would wait for one.
+		{ ssrSource: "client" },
+	);
 }
