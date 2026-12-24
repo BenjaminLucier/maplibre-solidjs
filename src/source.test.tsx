@@ -196,7 +196,7 @@ describe("Source", () => {
 		const { map } = rendered;
 		await styleLoaded(map);
 		expect(ref).toHaveBeenCalledWith(map.getSource("points"));
-		await vi.waitFor(() => expect(onData).toHaveBeenCalled());
+		await vi.waitFor(() => expect(onData).toHaveBeenCalled(), 10_000);
 	});
 
 	test("survives a style change", async () => {

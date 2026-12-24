@@ -6,6 +6,7 @@ const SERVER_TESTS = "src/**/*.server.test.{ts,tsx}";
 
 export default defineConfig({
 	test: {
+		sequence: { shuffle: true },
 		projects: [
 			{
 				// Tests run in real Chromium: MapLibre needs WebGL and real layout, and a fake map would

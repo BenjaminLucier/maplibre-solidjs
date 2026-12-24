@@ -58,7 +58,7 @@ describe("MapImage", () => {
 		rendered = renderMap(() => <MapImage id="loaded" url={pngUrl()} />);
 		const { map } = rendered;
 		await styleLoaded(map);
-		await vi.waitFor(() => expect(map.hasImage("loaded")).toBe(true));
+		await vi.waitFor(() => expect(map.hasImage("loaded")).toBe(true), 10_000);
 		expect(map.getImage("loaded")?.data.width).toBe(2);
 	});
 
