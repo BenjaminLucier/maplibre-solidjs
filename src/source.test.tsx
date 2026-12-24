@@ -84,6 +84,31 @@ describe("Source", () => {
 		expect(spy).toHaveBeenCalledWith({ cluster: true, clusterRadius: 80 });
 	});
 
+	test("returns removed cluster options to MapLibre's defaults", async () => {
+		const [options, setOptions] = createSignal<{ radius?: number; maxZoom?: number }>({});
+		rendered = renderMap(() => (
+			<Source
+				id="points"
+				type="geojson"
+				data={point(0, 0)}
+				cluster
+				clusterRadius={options().radius}
+				clusterMaxZoom={options().maxZoom}
+			/>
+		));
+		const { map } = rendered;
+		await styleLoaded(map);
+		const source = map.getSource<GeoJSONSource>("points") as GeoJSONSource;
+		const defaults = source.getClusterOptions();
+		setOptions({ radius: 80, maxZoom: 5 });
+		await tick();
+		expect(source.getClusterOptions()).toMatchObject({ clusterRadius: 80, clusterMaxZoom: 5 });
+		setOptions({});
+		await tick();
+		expect(map.getSource("points")).toBe(source);
+		expect(source.getClusterOptions()).toEqual(defaults);
+	});
+
 	test("updates tiles in place", async () => {
 		const [tiles, setTiles] = createSignal(["https://example.invalid/a/{z}/{x}/{y}.pbf"]);
 		rendered = renderMap(() => <Source id="tiles" type="vector" tiles={tiles()} />);

@@ -249,6 +249,9 @@ function updateSource(
 				if (next.clusterRadius !== undefined) options.clusterRadius = next.clusterRadius;
 				if (next.clusterMaxZoom !== undefined) options.clusterMaxZoom = next.clusterMaxZoom;
 				if (before.cluster && next.cluster === undefined) options.cluster = false;
+				// setClusterOptions leaves options it isn't given alone, so pass MapLibre's defaults.
+				if (changed("clusterRadius")) options.clusterRadius ??= 50;
+				if (changed("clusterMaxZoom")) options.clusterMaxZoom ??= geojson.maxzoom - 1;
 				geojson.setClusterOptions(options);
 			}
 			return true;
