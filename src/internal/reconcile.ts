@@ -17,6 +17,8 @@ export interface ReconcileOptions<Spec, Instance> {
 	 * resource.
 	 */
 	update?: (map: MapLibreMap, instance: Instance, prev: Spec, next: Spec) => boolean;
+	/** Runs before the resource is taken off the map to be created again from `next`. */
+	beforeRecreate?: (map: MapLibreMap, prev: Spec, next: Spec) => void;
 	/** Takes the resource off the map. */
 	destroy: (map: MapLibreMap, instance: Instance, spec: Spec) => void;
 	/**
@@ -105,6 +107,7 @@ export function reconcile<Spec, Instance>(
 						current.spec = spec;
 						return;
 					}
+					attempt(map, () => options.beforeRecreate?.(map, prev, spec));
 					release();
 				}
 				const instance = attempt(map, () => options.create(map, spec));

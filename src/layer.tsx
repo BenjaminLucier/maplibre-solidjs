@@ -7,10 +7,11 @@ import type {
 	MapLayerEventType,
 	Map as MapLibreMap,
 } from "maplibre-gl";
-import { createMemo, untrack } from "solid-js";
+import { createMemo, onCleanup, untrack } from "solid-js";
 import { type MapContextValue, useMapContext } from "./context.js";
 import { changedKeys, equal } from "./internal/equal.js";
 import { bindEvents, type CoversEvents, type EventProps } from "./internal/events.js";
+import { forgetPlace, keepPlace, takePlace } from "./internal/place.js";
 import { generateId, specOf } from "./internal/props.js";
 import { reconcile } from "./internal/reconcile.js";
 import { applyRef } from "./internal/ref.js";
@@ -46,7 +47,7 @@ interface LayerOwnProps {
 	/**
 	 * The id of an existing layer to insert this one before; on top when omitted. Changing it moves
 	 * the layer (`moveLayer`). If that layer isn't on the map yet, this one is moved there once it
-	 * is.
+	 * is. A layer that has to be re-created, on its own or with its source, keeps its place.
 	 */
 	beforeId?: string | undefined;
 	/** Receives MapLibre's style layer each time the layer is added. */
@@ -107,6 +108,8 @@ export function Layer(props: LayerProps): JSX.Element {
 	const sourceExists = createSourceExists(ctx, source, enclosing);
 	const before = createBeforeId(ctx, () => props.beforeId);
 
+	// Its source may have taken it off the map to add it again, which won't happen now.
+	onCleanup(() => forgetPlace(ctx.map, untrack(id)));
 	reconcile<LayerSpec, string>(ctx, {
 		spec() {
 			if (!sourceExists()) return undefined;
@@ -120,11 +123,12 @@ export function Layer(props: LayerProps): JSX.Element {
 			} as LayerSpec;
 		},
 		create(map, { before, ...layer }) {
-			map.addLayer(layer as LayerSpecification, before);
+			map.addLayer(layer as LayerSpecification, before ?? takePlace(map, layer.id));
 			ctx.owned.layers.add(layer.id);
 			return layer.id;
 		},
 		update: (map, _id, prev, next) => updateLayer(map, prev, next),
+		beforeRecreate: (map, prev, next) => keepPlace(map, new Map([[prev.id, next.id]])),
 		destroy: (map, id) => removeLayer(ctx, map, id),
 		style: (map, id) => map.getLayer(id) !== undefined,
 		instance(id) {
@@ -198,7 +202,7 @@ export function CustomLayer(props: CustomLayerProps): JSX.Element {
 	reconcile<{ layer: CustomLayerInterface; before: string | undefined }, string>(ctx, {
 		spec: () => ({ layer: props.layer, before: before() }),
 		create(map, { layer, before }) {
-			map.addLayer(layer, before);
+			map.addLayer(layer, before ?? takePlace(map, layer.id));
 			ctx.owned.layers.add(layer.id);
 			return layer.id;
 		},
@@ -207,6 +211,7 @@ export function CustomLayer(props: CustomLayerProps): JSX.Element {
 			if (prev.before !== next.before) map.moveLayer(id, next.before);
 			return true;
 		},
+		beforeRecreate: (map, prev, next) => keepPlace(map, new Map([[prev.layer.id, next.layer.id]])),
 		destroy: (map, id) => removeLayer(ctx, map, id),
 		style: (map, id) => map.getLayer(id) !== undefined,
 	});
