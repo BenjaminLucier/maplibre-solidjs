@@ -172,7 +172,12 @@ function applyOptions(
 
 	const setterKeys = Object.keys(MAP_OPTION_SETTERS) as (keyof typeof MAP_OPTION_SETTERS)[];
 	createEffect(read(setterKeys), (next) => {
-		for (const key of changes(setterKeys, next)) {
+		const changed = changes(setterKeys, next);
+		// MapLibre rejects a minimum above the current maximum, so a range moving up starts with its
+		// maximum. setterKeys has each minimum first, which is right for a range moving down.
+		if (Number(next["minZoom"]) > map.getMaxZoom()) moveToFront(changed, "maxZoom");
+		if (Number(next["minPitch"]) > map.getMaxPitch()) moveToFront(changed, "maxPitch");
+		for (const key of changed) {
 			const setter = map[MAP_OPTION_SETTERS[key as keyof typeof MAP_OPTION_SETTERS]] as (
 				value: unknown,
 			) => void;
@@ -262,6 +267,11 @@ function applyOptions(
 			);
 		},
 	);
+}
+
+function moveToFront(keys: string[], key: string): void {
+	const index = keys.indexOf(key);
+	if (index > 0) keys.unshift(...keys.splice(index, 1));
 }
 
 /**
