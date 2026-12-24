@@ -25,7 +25,7 @@ function styleProperty<Value>(
 	ctx: MapContextValue,
 	value: () => Value | undefined,
 	get: (map: MapLibreMap) => Value | null | undefined,
-	set: (map: MapLibreMap, value: Value | null | undefined) => void,
+	set: (map: MapLibreMap, value: Value | null | undefined, replaced?: Value) => void,
 ): void {
 	reconcile<Value, { previous: Value | null | undefined }>(ctx, {
 		spec: value,
@@ -34,12 +34,12 @@ function styleProperty<Value>(
 			set(map, value);
 			return { previous };
 		},
-		update(map, _instance, _prev, next) {
-			set(map, next);
+		update(map, _instance, prev, next) {
+			set(map, next, prev);
 			return true;
 		},
-		destroy(map, { previous }) {
-			set(map, previous);
+		destroy(map, { previous }, value) {
+			set(map, previous, value);
 		},
 		style: "style",
 	});
@@ -48,6 +48,16 @@ function styleProperty<Value>(
 /** Style values are JSON; copy so later changes to the style can't alter them. */
 function copy<T>(value: T): T {
 	return value == null ? value : (JSON.parse(JSON.stringify(value)) as T);
+}
+
+/**
+ * The properties of `replaced` that `next` no longer has, as `undefined`. MapLibre's `setSky` and
+ * `setLight` leave properties they aren't given alone, and take `undefined` as the default, though
+ * only without validation.
+ */
+function removed<T extends object>(replaced: T | undefined, next: T | null | undefined): T {
+	const keys = Object.keys(replaced ?? {}).filter((key) => !Object.hasOwn(next ?? {}, key));
+	return Object.fromEntries(keys.map((key) => [key, undefined])) as T;
 }
 
 export type SkyProps = AllowUndefined<SkySpecification>;
@@ -62,7 +72,11 @@ export function Sky(props: SkyProps): JSX.Element {
 		ctx,
 		() => specOf(props, () => false),
 		(map) => map.getSky(),
-		(map, sky) => map.setSky(sky ?? {}),
+		(map, sky, replaced) => {
+			map.setSky(removed(replaced, sky), { validate: false });
+			// Only undefined takes the sky away: an empty one changes nothing.
+			map.setSky(sky ?? (undefined as unknown as SkySpecification));
+		},
 	);
 	return null;
 }
@@ -76,7 +90,10 @@ export function Light(props: LightProps): JSX.Element {
 		ctx,
 		() => specOf(props, () => false),
 		(map) => map.getLight(),
-		(map, light) => map.setLight(light ?? {}),
+		(map, light, replaced) => {
+			map.setLight(removed(replaced, light), { validate: false });
+			map.setLight(light ?? {});
+		},
 	);
 	return null;
 }

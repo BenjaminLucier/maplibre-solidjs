@@ -33,6 +33,35 @@ describe("Sky", () => {
 		expect(map.getSky()?.["sky-color"]).toBe("#00ff00");
 	});
 
+	test("returns removed properties to their default, and the sky itself on unmount", async () => {
+		const [blend, setBlend] = createSignal<number | undefined>(0.1);
+		const [shown, setShown] = createSignal(true);
+		const onError = vi.fn();
+		rendered = renderMap(
+			() => (
+				<Show when={shown()}>
+					<Sky sky-color="#ff0000" horizon-fog-blend={blend()} />
+				</Show>
+			),
+			{ onError },
+		);
+		const { map } = rendered;
+		await styleLoaded(map);
+		// What is drawn: getSky() returns the last value set, applied or not.
+		const drawn = () => map.style.sky.getSky();
+		const withoutSky = { "sky-color": "transparent", "horizon-color": "transparent" };
+		expect(drawn()).toMatchObject({ "sky-color": "#ff0000", "horizon-fog-blend": 0.1 });
+		setBlend(undefined);
+		await tick();
+		expect(drawn()["sky-color"]).toBe("#ff0000");
+		expect(drawn()["horizon-fog-blend"]).toBeUndefined();
+		setShown(false);
+		await tick();
+		expect(map.getSky()).toBeUndefined();
+		expect(drawn()).toMatchObject(withoutSky);
+		expect(onError).not.toHaveBeenCalled();
+	});
+
 	test("is set again after a style change", async () => {
 		const [style, setStyle] = createSignal(EMPTY_STYLE);
 		rendered = renderMap(() => <Sky sky-color="#ff0000" />, {
@@ -58,6 +87,30 @@ describe("Light", () => {
 		setIntensity(0.8);
 		await tick();
 		expect(map.getLight()).toMatchObject({ intensity: 0.8 });
+	});
+
+	test("returns removed properties to their default, and all of them on unmount", async () => {
+		const [intensity, setIntensity] = createSignal<number | undefined>(0.2);
+		const [shown, setShown] = createSignal(true);
+		const onError = vi.fn();
+		rendered = renderMap(
+			() => (
+				<Show when={shown()}>
+					<Light anchor="map" intensity={intensity()} />
+				</Show>
+			),
+			{ onError },
+		);
+		const { map } = rendered;
+		await styleLoaded(map);
+		expect(map.getLight()).toEqual({ anchor: "map", intensity: 0.2 });
+		setIntensity(undefined);
+		await tick();
+		expect(map.getLight()).toEqual({ anchor: "map" });
+		setShown(false);
+		await tick();
+		expect(map.getLight()).toEqual({});
+		expect(onError).not.toHaveBeenCalled();
 	});
 });
 
