@@ -227,7 +227,7 @@ export function App() {
 				</p>
 				<CodeBlock
 					code={`import { Loading } from "@solidjs/web";
-import { createMapState, useMap } from "maplibre-solidjs";
+import { createMapState, Map, useMap } from "maplibre-solidjs";
 
 function Zoom() {
   const map = useMap();
@@ -251,7 +251,10 @@ function Zoom() {
 					image through <code>map.loadImage</code> the same way.
 				</p>
 				<CodeBlock
-					code={`const parks = createMemo(async () => (await fetch("/parks.geojson")).json());
+					code={`import { createMemo } from "solid-js";
+import { Layer, Source } from "maplibre-solidjs";
+
+const parks = createMemo(async () => (await fetch("/parks.geojson")).json());
 
 <Source type="geojson" data={parks()}>
   <Layer type="fill" paint={{ "fill-color": "#0a7" }} />
