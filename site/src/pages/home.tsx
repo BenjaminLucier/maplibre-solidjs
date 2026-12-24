@@ -1,12 +1,10 @@
-import {
-	ArrowRight,
-	Layers,
-	Map as MapIcon,
-	Package,
-	Radio,
-	ShieldCheck,
-	Zap,
-} from "@lucide/solid";
+import ArrowRight from "@lucide/solid/icons/arrow-right";
+import Layers from "@lucide/solid/icons/layers";
+import MapIcon from "@lucide/solid/icons/map";
+import Package from "@lucide/solid/icons/package";
+import Radio from "@lucide/solid/icons/radio";
+import ShieldCheck from "@lucide/solid/icons/shield-check";
+import Zap from "@lucide/solid/icons/zap";
 import { Layer, Map, NavigationControl, Popup, Projection, Source } from "maplibre-solidjs";
 import { createSignal, For, Show } from "solid-js";
 import { CodeBlock } from "../components/code-block";

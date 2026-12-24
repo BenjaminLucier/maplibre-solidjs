@@ -1,4 +1,9 @@
-import { BookOpen, Code, Map as MapIcon, Moon, Sun, SunMoon } from "@lucide/solid";
+import BookOpen from "@lucide/solid/icons/book-open";
+import Code from "@lucide/solid/icons/code";
+import MapIcon from "@lucide/solid/icons/map";
+import Moon from "@lucide/solid/icons/moon";
+import Sun from "@lucide/solid/icons/sun";
+import SunMoon from "@lucide/solid/icons/sun-moon";
 import { type JSX, Loading } from "@solidjs/web";
 import { For } from "solid-js";
 import { paths } from "../router";

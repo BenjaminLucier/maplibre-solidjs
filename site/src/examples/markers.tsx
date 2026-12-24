@@ -1,4 +1,5 @@
-import { Heart, Landmark } from "@lucide/solid";
+import Heart from "@lucide/solid/icons/heart";
+import Landmark from "@lucide/solid/icons/landmark";
 import { Map, Marker, Popup } from "maplibre-solidjs";
 import { createSignal } from "solid-js";
 import { basemap } from "../theme";
