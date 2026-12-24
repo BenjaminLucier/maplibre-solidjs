@@ -87,6 +87,37 @@ describe("Marker", () => {
 		expect(marker?.getLngLat().toArray()).toEqual([5, 5]);
 	});
 
+	test("returns opacity to the default when only opacityWhenCovered is left", async () => {
+		const [opacity, setOpacity] = createSignal<string | undefined>("0.5");
+		let marker: MapLibreMarker | undefined;
+		rendered = renderMap(() => (
+			<Marker
+				lngLat={[0, 0]}
+				opacity={opacity()}
+				opacityWhenCovered="0.7"
+				ref={(m) => (marker = m)}
+			/>
+		));
+		await styleLoaded(rendered.map);
+		expect(marker?.getElement().style.opacity).toBe("0.5");
+		setOpacity(undefined);
+		await tick();
+		expect(marker?.getElement().style.opacity).toBe("1");
+	});
+
+	test("keeps an automatic pitch alignment in step with rotationAlignment", async () => {
+		const [alignment, setAlignment] = createSignal<"map" | "viewport">("map");
+		let marker: MapLibreMarker | undefined;
+		rendered = renderMap(() => (
+			<Marker lngLat={[0, 0]} rotationAlignment={alignment()} ref={(m) => (marker = m)} />
+		));
+		await styleLoaded(rendered.map);
+		expect(marker?.getPitchAlignment()).toBe("map");
+		setAlignment("viewport");
+		await tick();
+		expect(marker?.getPitchAlignment()).toBe("viewport");
+	});
+
 	test("drops old classes from its children's element when re-created", async () => {
 		const [className, setClassName] = createSignal("a");
 		const [scale, setScale] = createSignal(1);
