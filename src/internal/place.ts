@@ -4,8 +4,8 @@ import type { Map as MapLibreMap } from "maplibre-gl";
 const above = new WeakMap<MapLibreMap, Map<string, string>>();
 
 /**
- * Remembers where `layers` (current id to next id) are, before they are taken off the map to be added
- * again, since `addLayer` without a `beforeId` puts a layer on top.
+ * Remembers where `layers` (current id to next id) are, before they are taken off the map to be
+ * added again, since `addLayer` without a `beforeId` puts a layer on top.
  */
 export function keepPlace(map: MapLibreMap, layers: ReadonlyMap<string, string>): void {
 	const places = above.get(map) ?? new Map<string, string>();
