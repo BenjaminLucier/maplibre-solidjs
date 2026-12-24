@@ -28,6 +28,7 @@ import {
 import { useMapContext } from "./context.js";
 import { equal, without } from "./internal/equal.js";
 import { bindEvents, type CoversEvents, type EventProps } from "./internal/events.js";
+import { keepPlace } from "./internal/place.js";
 import { generateId, specOf } from "./internal/props.js";
 import { attempt, reconcile } from "./internal/reconcile.js";
 import { applyRef } from "./internal/ref.js";
@@ -187,6 +188,12 @@ export function Source(props: SourceProps): JSX.Element {
 			return map.getSource(id) as SourceInstance;
 		},
 		update: (_map, source, prev, next) => updateSource(source, prev, next),
+		beforeRecreate(map, { id }) {
+			const own = map
+				.getLayersOrder()
+				.filter((layer) => ctx.owned.layers.has(layer) && map.getLayer(layer)?.source === id);
+			keepPlace(map, new Map(own.map((layer) => [layer, layer])));
+		},
 		destroy(map, _source, { id }) {
 			ctx.owned.sources.delete(id);
 			if (!map.getSource(id)) return;

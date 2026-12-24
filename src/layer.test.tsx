@@ -166,6 +166,79 @@ describe("Layer", () => {
 		await vi.waitFor(() => expect(map.getLayersOrder()).toEqual(["c", "label"]));
 	});
 
+	test("keeps its place when it is re-created", async () => {
+		const [type, setType] = createSignal<"circle" | "heatmap">("circle");
+		const [id, setId] = createSignal("first");
+		rendered = renderMap(() => (
+			<Source type="geojson" data={world}>
+				<Layer id={id()} type={type()} />
+				<Layer id="second" type="circle" />
+			</Source>
+		));
+		const { map } = rendered;
+		await styleLoaded(map);
+		setType("heatmap");
+		await tick();
+		expect(map.getLayer("first")?.type).toBe("heatmap");
+		expect(map.getLayersOrder()).toEqual(["first", "second"]);
+		setId("renamed");
+		await tick();
+		expect(map.getLayersOrder()).toEqual(["renamed", "second"]);
+	});
+
+	test.each(["maxzoom", "id"] as const)(
+		"keeps its place when its source is re-created for a new %s",
+		async (prop) => {
+			const [changed, setChanged] = createSignal(false);
+			rendered = renderMap(() => (
+				<>
+					<Source
+						id={prop === "id" && changed() ? "b" : "a"}
+						type="geojson"
+						data={world}
+						maxzoom={prop === "maxzoom" && changed() ? 10 : 12}
+					>
+						<Layer id="first" type="circle" />
+						<Layer id="second" type="circle" />
+					</Source>
+					<Source type="geojson" data={world}>
+						<Layer id="third" type="circle" />
+					</Source>
+				</>
+			));
+			const { map } = rendered;
+			await styleLoaded(map);
+			expect(map.getLayersOrder()).toEqual(["first", "second", "third"]);
+			const before = map.getLayer("first");
+			setChanged(true);
+			await vi.waitFor(() => {
+				expect(map.getLayer("first")).toBeDefined();
+				expect(map.getLayer("first")).not.toBe(before);
+			});
+			expect(map.getLayersOrder()).toEqual(["first", "second", "third"]);
+		},
+	);
+
+	test("goes on top when it is mounted again", async () => {
+		const [shown, setShown] = createSignal(true);
+		rendered = renderMap(() => (
+			<>
+				<Show when={shown()}>
+					<Source id="a" type="geojson" data={world}>
+						<Layer id="first" type="circle" />
+					</Source>
+				</Show>
+				<Layer id="second" type="background" />
+			</>
+		));
+		const { map } = rendered;
+		await styleLoaded(map);
+		setShown(false);
+		await tick();
+		setShown(true);
+		await vi.waitFor(() => expect(map.getLayersOrder()).toEqual(["second", "first"]));
+	});
+
 	test("calls layer-scoped event props", async () => {
 		// MapLibre deletes `features` once the listener returns.
 		const clicked: unknown[] = [];
