@@ -7,7 +7,7 @@ import type {
 	SkySpecification,
 	TerrainSpecification,
 } from "maplibre-gl";
-import { createMemo } from "solid-js";
+import { createMemo, onCleanup } from "solid-js";
 import { type MapContextValue, useMapContext } from "./context.js";
 import { specOf } from "./internal/props.js";
 import { reconcile } from "./internal/reconcile.js";
@@ -27,22 +27,31 @@ function styleProperty<Value>(
 	get: (map: MapLibreMap) => Value | null | undefined,
 	set: (map: MapLibreMap, value: Value | null | undefined, replaced?: Value) => void,
 ): void {
-	reconcile<Value, { previous: Value | null | undefined }>(ctx, {
+	// A plain count: the styleRevision signal still has its old value in a style.load handler.
+	let loads = 0;
+	const onStyleLoad = () => {
+		loads += 1;
+	};
+	ctx.map.on("style.load", onStyleLoad);
+	reconcile<Value, { previous: Value | null | undefined; loads: number }>(ctx, {
 		spec: value,
 		create(map, value) {
 			const previous = copy(get(map));
 			set(map, value);
-			return { previous };
+			return { previous, loads };
 		},
 		update(map, _instance, prev, next) {
 			set(map, next, prev);
 			return true;
 		},
-		destroy(map, { previous }, value) {
-			set(map, previous, value);
+		destroy(map, instance, value) {
+			// The property went away with the style it was set on.
+			if (instance.loads !== loads || !map.getStyle()) return;
+			set(map, instance.previous, value);
 		},
 		style: "style",
 	});
+	onCleanup(() => ctx.map.off("style.load", onStyleLoad));
 }
 
 /** Style values are JSON; copy so later changes to the style can't alter them. */
@@ -196,7 +205,8 @@ export function Sprite(props: SpriteProps): JSX.Element {
 			return id;
 		},
 		destroy(map, id) {
-			if (map.getSprite().some((sprite) => sprite.id === id)) map.removeSprite(id);
+			if (map.getStyle() && map.getSprite().some((sprite) => sprite.id === id))
+				map.removeSprite(id);
 		},
 		style: (map, id) => map.getSprite().some((sprite) => sprite.id === id),
 	});
